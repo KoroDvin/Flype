@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Flype — Проект закрыт</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+  :root {
+    --bg: #F0F2F5;
+    --text: #1C1C1C;
+    --text-secondary: #6E7B8B;
+    --accent: #00AFF0;
+    --font: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-align: center;
+    padding: 20px;
+  }
+  .container {
+    max-width: 500px;
+    animation: fadeIn 1.5s ease;
+  }
+  .icon {
+    font-size: 80px;
+    color: var(--accent);
+    margin-bottom: 20px;
+    animation: breathe 3s ease-in-out infinite;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+  p {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+  .signature {
+    margin-top: 24px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.05); opacity: 0.8; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="icon">
+    <i class="fas fa-heart-broken"></i>
+  </div>
+  <h1>К сожалению, с 29.11.2026 Flype прекращает свою работу.</h1>
+  <p>Спасибо за то, что доверяли нам! Будем скучать.</p>
+  <p>Команда Flype.</p>
+  <div class="signature">Проект законсервирован.</div>
+</div>
+
+<audio id="bgMusic" loop>
+  <source src="stop_project.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  // Пытаемся включить музыку сразу при загрузке
+  const audio = document.getElementById('bgMusic');
+  audio.volume = 0.5; // Громкость 50%
+
+  function playMusic() {
+    audio.play().catch(() => {
+      // Если браузер блокирует автозапуск, ждем первого клика
+      document.body.addEventListener('click', () => {
+        audio.play();
+      }, { once: true });
+    });
+  }
+
+  // Запускаем после небольшой задержки (для надежности)
+  window.addEventListener('load', () => {
+    setTimeout(playMusic, 500);
+  });
+</script>
+
+</body>
+</html>
