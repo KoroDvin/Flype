@@ -1200,21 +1200,35 @@ if (!messages.find(m => m.chatId === chatId)) { const w = [`Привет, ${user
 }
 async function handleLogin(e) {
 e.preventDefault();
-const block = checkLoginBlock(); if (block.blocked) { Sound.error(); showToast('Заблокировано', block.message, 'fa-clock', 5000); return; }
+const block = checkLoginBlock();
+if (block.blocked) {
+Sound.error();
+showToast('Заблокировано', block.message, 'fa-clock', 5000);
+return;
+}
+
 const email = document.getElementById('loginEmail').value.trim().toLowerCase();
 const password = document.getElementById('loginPassword').value;
-let valid = true; const ep = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+let valid = true;
+const ep = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 if (!ep.test(email)) { showError('loginEmail', true); valid = false; } else showError('loginEmail', false);
 if (password.length < 6) { showError('loginPassword', true); valid = false; } else showError('loginPassword', false);
 if (!valid) { Sound.error(); return; }
-let allUsers = loadData(STORAGE_KEYS.users, []); let foundUser = null;
+
+let allUsers = loadData(STORAGE_KEYS.users, []);
+let foundUser = null;
+
 foundUser = allUsers.find(u => u.email === email && u.password === password);
+
 if (window.flypeFirebase && window.flypeFirebase.signInWithEmailAndPassword) {
 try {
 const cred = await window.flypeFirebase.signInWithEmailAndPassword(window.flypeFirebase.auth, email, password);
 const uid = cred.user.uid;
 console.log('✅ Вход, UID:', uid);
+
 await new Promise(r => setTimeout(r, 500));
+
 try {
 const { database, ref, get } = window.flypeFirebase;
 const snap = await get(ref(database, 'users/' + uid));
@@ -1236,6 +1250,7 @@ console.error('❌ Auth:', err.code, err.message);
 foundUser = allUsers.find(u => u.email === email && u.password === password);
 }
 }
+
 if (!foundUser && window.flypeFirebase) {
 try {
 const { database, ref, get } = window.flypeFirebase;
@@ -1253,15 +1268,40 @@ foundUser = allUsers.find(u => u.email === email && u.password === password);
 console.warn('⚠️ Firebase users read failed:', err.code);
 }
 }
-if (!foundUser) { Sound.error(); registerFailedLogin(); const b = getLoginBlock(); if (b.blockedUntil > Date.now()) { const left = Math.ceil((b.blockedUntil - Date.now())/1000); showToast('Заблокировано', `Подождите ${Math.ceil(left/60)} мин.`, 'fa-clock', 5000); } else { showToast('Ошибка входа', `Неверный Gmail или пароль. Попыток: ${3 - b.attempts}`, 'fa-exclamation-circle'); } updateLoginBlockUI(); return; }
-if (foundUser.banned) { if (foundUser.bannedUntil === 0 || Date.now() < foundUser.bannedUntil) { showBannedScreen(foundUser); return; } else { foundUser.banned = false; foundUser.bannedUntil = 0; } }
+
+if (!foundUser) {
+Sound.error();
+registerFailedLogin();
+const b = getLoginBlock();
+if (b.blockedUntil > Date.now()) {
+const left = Math.ceil((b.blockedUntil - Date.now()) / 1000);
+showToast('Заблокировано', `Подождите ${Math.ceil(left/60)} мин.`, 'fa-clock', 5000);
+} else {
+showToast('Ошибка входа', `Неверный Gmail или пароль. Попыток: ${3 - b.attempts}`, 'fa-exclamation-circle');
+}
+updateLoginBlockUI();
+return;
+}
+
+if (foundUser.banned) {
+if (foundUser.bannedUntil === 0 || Date.now() < foundUser.bannedUntil) {
+showBannedScreen(foundUser);
+return;
+} else {
+foundUser.banned = false;
+foundUser.bannedUntil = 0;
+}
+}
+
 resetLoginBlock();
 localStorage.setItem(STORAGE_KEYS.currentUserId, foundUser.id);
 state.currentUser = foundUser;
 state.users = allUsers;
 saveData(STORAGE_KEYS.users, allUsers);
 sessionStorage.setItem('flype_just_logged_in', 'true');
-try { new Audio('sounds/login.mp3').play().catch(()=>{}); } catch(e) {}
+
+try { new Audio('sounds/login.mp3').play().catch(() => {}); } catch(e) {}
+
 showToast('Рады вас видеть!', `${foundUser.firstName}!`, 'fa-check-circle');
 showMainScreen();
 }
@@ -1440,7 +1480,7 @@ const msg = state.messages.find(m => m.id === id);
 if (msg && msg.audioUrl) { audio.src = msg.audioUrl; audio.dataset.loaded = '1'; }
 }
 if (audio.paused) {
-c.querySelectorAll('audio').forEach(a => { if (a !== audio) { a.pause(); try { a.currentTime = 0; } catch(e){} const w = a.closest('.voice-message'); if (w) { w.querySelector('.voice-message-wave')?.classList.remove('playing'); w.querySelector('.voice-message-play')?.classList.remove('playing'); const i = w.querySelector('.voice-message-play i'); if (i) i.className = 'fas fa-play'; } } } });
+c.querySelectorAll('audio').forEach(a => { if (a !== audio) { a.pause(); try { a.currentTime = 0; } catch(e){} const w = a.closest('.voice-message'); if (w) { w.querySelector('.voice-message-wave')?.classList.remove('playing'); w.querySelector('.voice-message-play')?.classList.remove('playing'); const i = w.querySelector('.voice-message-play i'); if (i) i.className = 'fas fa-play'; } } });
 audio.play().catch(()=>{});
 icon.className = 'fas fa-pause';
 btn.classList.add('playing');
@@ -1915,7 +1955,6 @@ document.getElementById('addGroupMemberBtn').addEventListener('click', () => { i
 document.getElementById('addMemberCancel').addEventListener('click', () => document.getElementById('addMemberOverlay').classList.remove('open'));
 document.getElementById('addMemberSearch').addEventListener('input', e => renderAddMemberResults(e.target.value));
 
-// ================== НОВЫЕ ФУНКЦИИ ДЛЯ ГРУПП ==================
 function renderNewGroupContacts() {
 const c = document.getElementById('newGroupContacts');
 if (!c) return;
