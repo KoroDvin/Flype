@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Семейная касса УПФ (УралПромФонд)</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#21A038">
+<link rel="apple-touch-icon" href="icon-192x192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="УПФ Онлайн">
+<link rel="icon" type="image/png" href="icon.png">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sber-green:#21A038;--sber-green-bg:#e5f5e9;--bg:#f2f3f5;--card-bg:#fff;--text-main:#1a1a1a;--text-muted:#7a7a7a;--border:#e5e6e8;--input-bg:#f2f3f5;--shadow:0 4px 20px rgba(0,0,0,.04);--red:#ff3b30;--red-bg:#fff5f5;--radius:20px;--term-bg:linear-gradient(165deg,#0d4a38 0%,#07271f 40%,#04130e 100%)}
+[data-theme="dark"]{--bg:#0f0f11;--card-bg:#1c1c1e;--text-main:#fff;--text-muted:#8e8e93;--border:#2c2c2e;--input-bg:#2c2c2e;--shadow:0 4px 20px rgba(0,0,0,.4);--sber-green-bg:#1c3b24;--red-bg:#3b1c1c}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes scanLine{0%{top:8%}50%{top:88%}100%{top:8%}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text-main);-webkit-font-smoothing:antialiased;min-height:100%;transition:background .3s}
+body{display:flex;flex-direction:column;min-height:100vh;padding-bottom:70px}
+header.topbar{background:var(--card-bg);padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;border-bottom:1px solid var(--border);height:60px;box-sizing:border-box}
+header.topbar h1{font-size:16px;margin:0;font-weight:600}
+.user-chip{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin-left:auto}
+main.page{flex:1;width:100%;max-width:1200px;margin:0 auto;padding:16px;animation:fadeIn .3s ease both}
+h2.page-title{font-size:24px;margin:8px 0 16px;font-weight:700;display:flex;align-items:center;gap:10px}
+h2.page-title .title-actions{margin-left:auto;display:flex;gap:8px}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:none;background:var(--input-bg);color:var(--text-main);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:transform .15s,background .2s}
+.icon-btn:active{transform:scale(.9)}
+.icon-btn svg{width:22px;height:22px}
+.card{background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;border:none;animation:fadeIn .4s ease both}
+.card+.card{margin-top:12px}
+.section-title{font-size:18px;margin:24px 0 12px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;color:#fff;font-family:inherit;transition:transform .15s,opacity .2s;background:var(--sber-green)}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:var(--input-bg);color:var(--text-main)}
+.btn.neutral{background:var(--input-bg);color:var(--text-main)}
+.btn.red{background:var(--red)}
+.btn.small{padding:8px 14px;font-size:13px;border-radius:8px}
+.btn.block{width:100%}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;color:var(--text-muted);margin-bottom:6px;font-weight:500}
+.field input,.field select{width:100%;padding:14px 16px;border:none;border-radius:12px;font-size:16px;font-family:inherit;color:var(--text-main);background:var(--input-bg);outline:none;transition:box-shadow .2s}
+.field input:focus{box-shadow:0 0 0 2px var(--sber-green)}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.toast-wrap{position:fixed;top:16px;right:16px;left:16px;z-index:400;display:flex;flex-direction:column;align-items:center;pointer-events:none;gap:8px}
+.toast{background:var(--text-main);color:var(--card-bg);padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;animation:fadeIn .3s;display:flex;align-items:center;gap:8px;max-width:420px}
+.toast svg{width:18px;height:18px;flex-shrink:0}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:999}
+.modal-overlay.open{display:flex}
+.modal-content{background:var(--card-bg);border-radius:24px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;padding:24px;box-shadow:0 20px 40px rgba(0,0,0,.2);animation:popIn .3s ease}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.modal-header h3{margin:0;font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px}
+.close-btn{background:var(--input-bg);border:none;color:var(--text-main);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.close-btn:active{transform:scale(.9)}
+.treasury-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:16px}
+.treasury{width:100%;max-width:500px;color:#fff;border-radius:24px;padding:24px;display:flex;flex-direction:column;align-items:flex-start;background:var(--sber-green);animation:popIn .4s ease both}
+.treasury .label{font-size:14px;opacity:.9}
+.treasury .amount{font-size:36px;font-weight:700;margin:8px 0}
+.treasury .sub{font-size:13px;opacity:.8}
+.members-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.member-circle{background:var(--card-bg);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;align-items:flex-start;box-shadow:var(--shadow);cursor:pointer;overflow:hidden}
+.member-circle .ava{width:48px;height:48px;border-radius:50%;margin-bottom:12px;background:var(--input-bg);display:flex;align-items:center;justify-content:center;font-weight:600;overflow:hidden}
+.member-circle .ava img{width:100%;height:100%;object-fit:cover}
+.member-circle .mname{font-size:15px;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.member-circle .mcontrib{font-size:13px;color:var(--text-muted);margin-bottom:8px}
+.member-circle .mdebt{font-size:12px;color:var(--red);font-weight:600;background:var(--red-bg);padding:4px 8px;border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.member-circle .mdebt.none{color:var(--sber-green);background:var(--sber-green-bg)}
+.table-wrap{overflow-x:auto;border-radius:var(--radius);background:var(--card-bg);box-shadow:var(--shadow)}
+table.tbl{width:100%;border-collapse:collapse;font-size:14px}
+table.tbl th,table.tbl td{padding:16px;text-align:left;border-bottom:1px solid var(--border)}
+table.tbl th{color:var(--text-muted);font-size:12px;text-transform:uppercase}
+.auth-layout{min-height:100vh;width:100%;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:16px}
+.auth-box{background:var(--card-bg);border-radius:32px;padding:40px 32px;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,.08);display:flex;flex-direction:column;animation:popIn .4s ease both;margin:auto}
+.auth-brand{text-align:center;margin-bottom:32px}
+.auth-brand .logo{font-size:28px;font-weight:800;color:var(--sber-green);margin-bottom:8px}
+.auth-tabs{display:flex;background:var(--input-bg);border-radius:16px;padding:4px;margin-bottom:24px}
+.auth-tabs button{flex:1;border:none;background:transparent;padding:12px;border-radius:12px;font-size:15px;font-weight:600;color:var(--text-muted);cursor:pointer;transition:all .2s}
+.auth-tabs button.active{background:var(--card-bg);color:var(--text-main);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+#pinScreen{position:fixed;inset:0;z-index:999;background:var(--term-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:24px;animation:fadeIn .4s ease both}
+.pin-content{width:100%;max-width:360px;display:flex;flex-direction:column}
+.pin-top{margin-bottom:30px;text-align:center}
+.pin-top .ava-small{width:72px;height:72px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:26px;color:#0b2e16;margin:0 auto 16px;overflow:hidden}
+.pin-top .ava-small img{width:100%;height:100%;object-fit:cover}
+.pin-top .uname{font-size:20px;font-weight:600;margin-bottom:8px}
+.pin-top .uhint{font-size:14px;opacity:.8;margin-bottom:20px}
+.pin-dots{display:flex;justify-content:center;gap:12px}
+.pin-dots .dot{width:48px;height:56px;border-radius:12px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center}
+.pin-dots .dot::after{content:'';width:12px;height:12px;border-radius:50%;background:#fff;opacity:0;transition:opacity .2s}
+.pin-dots .dot.filled::after{opacity:1}
+.pin-dots.shake{animation:shake .4s cubic-bezier(.36,.07,.19,.97) both}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pin-pad button{height:64px;border:none;border-radius:16px;background:rgba(255,255,255,.15);backdrop-filter:blur(5px);color:#fff;font-size:24px;font-weight:600;cursor:pointer;transition:transform .15s,background .2s}
+.pin-pad button:active{transform:scale(.9);background:rgba(255,255,255,.3)}
+.pin-pad button.fn{background:transparent;color:rgba(255,255,255,.8);font-size:14px;font-weight:500}
+.pin-pad button.fn:active{background:rgba(255,255,255,.15);transform:scale(.9)}
+.avatar-edit{display:flex;align-items:center;gap:20px;margin-bottom:20px}
+.avatar-preview{width:80px;height:80px;border-radius:50%;background:var(--input-bg);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:28px;font-weight:600}
+.avatar-preview img{width:100%;height:100%;object-fit:cover}
+.theme-toggle{display:flex;justify-content:space-between;align-items:center;padding:16px;background:var(--card-bg);border-radius:var(--radius);margin-bottom:16px}
+.switch{position:relative;display:inline-block;width:50px;height:28px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background-color:var(--input-bg);transition:.4s;border-radius:34px}
+.slider:before{position:absolute;content:"";height:20px;width:20px;left:4px;bottom:4px;background-color:white;transition:.4s;border-radius:50%}
+input:checked+.slider{background-color:var(--sber-green)}
+input:checked+.slider:before{transform:translateX(22px)}
+footer.disclaimer{text-align:center;padding:24px 16px;font-size:12px;color:var(--text-muted);margin-top:auto}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:65px;background:var(--card-bg);display:flex;justify-content:space-around;align-items:center;border-top:1px solid var(--border);z-index:100}
+.bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-muted);font-size:10px;font-weight:500;cursor:pointer;text-decoration:none;transition:color .2s}
+.bottom-nav a.active{color:var(--sber-green)}
+.bottom-nav a svg{width:24px;height:24px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.bottom-nav .logout-btn{color:var(--red)}
+.drawer{display:none!important}
+@media(min-width:900px){body{padding-bottom:0;padding-left:260px}header.topbar{display:none}.bottom-nav{display:none}.drawer{display:flex!important;position:fixed;top:0;left:0;bottom:0;width:260px;background:var(--bg);flex-direction:column;padding:24px 16px;border-right:1px solid var(--border);z-index:100}.drawer-head{padding:0 12px 24px;margin-bottom:16px}.drawer-head .brand{font-size:16px;font-weight:700}.drawer nav{flex:1;overflow-y:auto}.drawer nav a{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;color:var(--text-main);font-weight:500;font-size:15px;margin-bottom:4px;cursor:pointer;text-decoration:none;transition:all .2s}.drawer nav a.active{background:var(--card-bg);color:var(--sber-green);font-weight:600;box-shadow:var(--shadow)}.drawer nav a svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}.drawer-foot{border-top:1px solid var(--border);padding-top:16px}.drawer-foot a{color:var(--red);display:flex;align-items:center;gap:12px;padding:12px 16px;font-weight:500;cursor:pointer;text-decoration:none}.drawer-foot a svg{width:22px;height:22px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}main.page{padding:32px;max-width:1000px;margin:0 auto}}
+#loadingScreen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:#000}
+.loading-landscape{position:absolute;inset:0;background-size:cover;background-position:center;animation:fadeIn .5s ease}
+.loading-landscape::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.loading-greeting{position:absolute;top:40px;left:40px;font-size:28px;font-weight:700;color:#fff;z-index:2;animation:slideRight .6s cubic-bezier(.175,.885,.32,1.275) both}
+.loading-ring-wrap{position:relative;width:120px;height:120px;z-index:2;animation:popIn .5s ease both}
+.loading-ring{width:100%;height:100%;transform:rotate(-90deg)}
+.loading-ring .ring-bg{fill:none;stroke:rgba(255,255,255,.2);stroke-width:6}
+.loading-ring .ring-fg{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-dasharray:264;stroke-dashoffset:264;transition:stroke-dashoffset .25s linear}
+.loading-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:600}
+
+/* ===== ТЕРМИНАЛ (во весь экран) ===== */
+.term-fullscreen{position:fixed;inset:0;background:var(--term-bg);color:#fff;display:flex;flex-direction:column;z-index:800;overflow:hidden}
+.term-close{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s,background .2s;z-index:10}
+.term-close:active{transform:scale(.9);background:rgba(255,255,255,.25)}
+.term-close svg{width:20px;height:20px}
+.tp-badge{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;padding:7px 14px;font-weight:700;font-size:17px;cursor:pointer;user-select:none;margin:20px 0 0 20px}
+.tp-badge,.tp-badge *{transition:none!important;animation:none!important}
+.tp-badge:active{transform:none!important}
+.tp-slogan{margin-top:auto;font-size:clamp(42px,9vw,72px);font-weight:800;line-height:1.02;letter-spacing:-1px;padding:0 24px}
+.tp-slogan .tp-smile{display:inline-block;vertical-align:middle;margin-right:10px}
+.tp-num{margin-top:18px;opacity:.55;font-size:15px;padding:0 24px}
+.term-head{display:flex;align-items:center;gap:14px;font-weight:700;font-size:18px;padding:20px 24px 0}
+.term-sum-label{text-align:center;font-weight:700;font-size:20px;margin-top:26px}
+.term-sum{text-align:center;font-size:56px;font-weight:800;margin-top:6px}
+.term-rub{color:#8a8f88;font-size:40px;font-weight:700}
+.term-underline{width:150px;height:4px;background:#7dff2f;border-radius:2px;margin:6px auto 0}
+.term-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 20px;max-width:320px;margin:34px auto 0;width:100%;padding:0 20px}
+.term-key{background:none;border:none;color:#fff;font-size:30px;font-weight:700;padding:14px 0;cursor:pointer;font-family:inherit;border-radius:16px;transition:transform .15s,background .2s}
+.term-key:active{transform:scale(.9);background:rgba(255,255,255,.1)}
+.term-key-x{border:1.5px solid #e0a53c;color:#e0a53c;font-size:20px}
+.term-go{margin:26px auto 0;width:calc(100% - 40px);max-width:340px;background:#7dff2f;color:#04130e;font-weight:800;font-size:18px;border:none;border-radius:999px;padding:16px;cursor:pointer;transition:transform .15s}
+.term-go:active{transform:scale(.96)}
+.pay-top{position:relative;text-align:center;padding:30px 24px 10px}
+.pay-glow{position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:260px;height:120px;background:radial-gradient(ellipse,rgba(46,224,128,.55),transparent 70%);filter:blur(6px)}
+.pay-card-ico{position:relative}
+.pay-label{position:relative;font-size:15px;opacity:.85}
+.pay-amount{position:relative;font-size:44px;font-weight:800;margin-top:4px}
+.pay-opts{display:flex;flex-direction:column;gap:14px;margin-top:26px;padding:0 20px}
+.tp-opt{background:#242b47;border-radius:22px;padding:20px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:transform .15s}
+.tp-opt:active{transform:scale(.97)}
+.tp-opt-title{font-weight:800;font-size:17px;line-height:1.25}
+.tp-opt-arrow{display:inline-flex;margin-top:10px;background:#21A038;color:#fff;border-radius:999px;width:30px;height:22px;align-items:center;justify-content:center}
+.tp-opt-arrow svg{width:14px;height:14px}
+.tp-opt-visual{display:flex;gap:8px}
+.tp-opt-visual span{width:52px;height:64px;border-radius:14px;background:#cfd3e6}
+.tp-pay-badge{margin-top:12px;font-weight:700;font-size:15px;opacity:.9;display:flex;align-items:center;gap:6px}
+.tp-pay-badge svg{width:16px;height:16px}
+#qrBox{background:#fff;border-radius:14px;padding:8px;width:150px;height:150px}
+#qrBox img,#qrBox canvas{display:block}
+.term-result{text-align:center;margin-top:auto;padding-bottom:30px}
+.term-result .big-ico{width:90px;height:90px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.term-result .big-ico svg{width:44px;height:44px}
+.term-result .big-ico.ok{background:#21A038;color:#fff}
+.term-result .big-ico.err{background:#ff3b30;color:#fff}
+.term-result .big-ico.warn{background:#e0a53c;color:#04130e}
+.term-idle{margin-top:auto;padding:14px 24px 20px;text-align:center;font-size:13px;opacity:.6;display:flex;align-items:center;justify-content:center;gap:7px}
+.term-idle svg{width:15px;height:15px}
+.term-idle.low{color:#ff6b6b;opacity:1;animation:pulse 1s infinite}
+.scan-wrap{display:flex;flex-direction:column;align-items:stretch;cursor:default}
+#qrScanner,#cardScanner{width:100%;max-width:320px;margin:16px auto;border-radius:20px;overflow:hidden;background:#000;min-height:240px}
+#qrScanner video,#cardScanner video{width:100%!important;border-radius:20px}
+#qrScanner__dashboard,#cardScanner__dashboard{color:#fff!important}
+#qrScanner__dashboard button,#cardScanner__dashboard button{background:#7dff2f!important;color:#04130e!important;border:none!important;border-radius:10px!important;padding:10px 16px!important;font-weight:700!important;cursor:pointer}
+.scan-frame{position:relative;width:220px;height:220px;margin:0 auto;border-radius:20px;overflow:hidden;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.25)}
+.scan-frame::before{content:'';position:absolute;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,#7dff2f,transparent);animation:scanLine 2.2s ease-in-out infinite}
+
+/* ===== КАРТА ===== */
+.card-new{background:var(--term-bg);border-radius:24px;color:#fff;padding:24px;position:relative;overflow:hidden;min-height:240px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 40px rgba(0,0,0,.3)}
+.card-new::before{content:'';position:absolute;top:-50%;right:-20%;width:70%;height:150%;background:radial-gradient(circle,rgba(46,224,128,.25),transparent 60%)}
+.card-new-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.card-new-brand{font-weight:800;font-size:18px;letter-spacing:1px}
+.card-new-chip{width:44px;height:32px;background:linear-gradient(135deg,#e8d5a3,#c9a96e);border-radius:6px;position:relative}
+.card-new-chip::before{content:'';position:absolute;inset:4px;border:1px solid rgba(0,0,0,.2);border-radius:3px}
+.card-new-mid{display:flex;justify-content:center;align-items:center;position:relative;z-index:1;margin:10px 0}
+.card-qr{background:#fff;border-radius:14px;padding:10px;transition:filter .4s}
+.card-qr img,.card-qr canvas{display:block}
+.card-qr.hidden-data{filter:blur(9px) saturate(.4)}
+.card-new-num{font-family:'Courier New',monospace;font-size:clamp(18px,4vw,22px);letter-spacing:3px;font-weight:600;margin:14px 0 12px;position:relative;z-index:1;word-break:break-all;transition:filter .4s}
+.card-new-num.hidden-data{filter:blur(7px)}
+.card-new-bottom{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1}
+.card-new-label{font-size:10px;opacity:.6;text-transform:uppercase;letter-spacing:1px}
+.card-new-name{font-size:14px;font-weight:600;margin-top:4px}
+.card-new-code{font-size:14px;font-weight:700;letter-spacing:2px;transition:filter .4s}
+.card-new-code.hidden-data{filter:blur(6px)}
+.card-new-status{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;z-index:2;display:flex;align-items:center;gap:5px}
+.card-new-status svg{width:12px;height:12px}
+.card-new-status.blocked{background:rgba(255,59,48,.85)}
+.card-new-status.pending{background:rgba(255,165,0,.85)}
+.reveal-link{display:flex;align-items:center;justify-content:center;gap:6px;background:none;border:none;color:var(--text-muted);font-size:13px;font-weight:500;cursor:pointer;margin:12px auto 0;font-family:inherit;transition:color .2s}
+.reveal-link:active{transform:scale(.97)}
+.reveal-link svg{width:15px;height:15px}
+.reveal-link:hover{color:var(--text-main)}
+.reveal-timer{font-size:12px;color:var(--sber-green);font-weight:600}
+.card-pin-block{background:var(--card-bg);border-radius:var(--radius);padding:20px;margin-top:16px;box-shadow:var(--shadow)}
+.card-pin-block h4{margin:0 0 12px;font-size:16px;display:flex;align-items:center;gap:8px}
+.card-pin-block h4 svg{width:18px;height:18px;color:var(--sber-green)}
+.card-pin-block .info{font-size:13px;color:var(--text-muted);margin-bottom:12px}
+.note-row{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--border)}
+.note-info{flex:1}
+.note-name{font-weight:600;font-size:15px}
+.note-sub{font-size:13px;color:var(--text-muted)}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:34px;height:34px;border-radius:10px;border:none;background:var(--input-bg);font-size:18px;font-weight:700;cursor:pointer;color:var(--text-main);transition:transform .15s}
+.stepper button:active{transform:scale(.9)}
+.stepper span{min-width:26px;text-align:center;font-weight:700;font-size:16px}
+.rep-total{font-size:26px;font-weight:800;margin:14px 0}
+.rep-lock{text-align:center;padding:60px 20px}
+.rep-lock .lock-ico{margin-bottom:12px;display:flex;justify-content:center}
+.rep-lock .lock-ico svg{width:44px;height:44px;color:var(--text-muted)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600}
+.badge svg{width:13px;height:13px}
+.badge.green{background:var(--sber-green-bg);color:var(--sber-green)}
+.badge.red{background:var(--red-bg);color:var(--red)}
+.badge.orange{background:#fff3e0;color:#e07800}
+.forced-wrap{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px}
+.forced-box{background:var(--card-bg);border-radius:24px;max-width:420px;width:100%;padding:32px;text-align:center}
+.forced-box h2{color:var(--red);margin:0 0 12px;font-size:24px}
+.forced-box p{color:var(--text-muted);margin-bottom:22px;line-height:1.5}
+.paypage{position:fixed;inset:0;background:var(--term-bg);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:900}
+.paypage .pp-brand{font-weight:800;font-size:20px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.paypage .pp-amt{font-size:40px;font-weight:800;margin-bottom:26px}
+.pp-card-info{background:rgba(255,255,255,.08);border-radius:16px;padding:16px 22px;text-align:center;margin-bottom:20px;width:100%;max-width:340px}
+.pp-card-info .num{font-family:monospace;font-size:18px;letter-spacing:2px}
+.pp-note{font-size:14px;opacity:.7;margin-bottom:16px;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-wrap" id="toastWrap"></div>
+<div id="customModal" class="modal-overlay">
+  <div class="modal-content">
+    <div class="modal-header"><h3 id="modalTitle"></h3><button class="close-btn" onclick="closeModal()">✕</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div id="loadingScreen" style="display:none">
+  <div class="loading-landscape" id="loadingLandscape"></div>
+  <div class="loading-greeting" id="loadingGreeting">Добрый день!</div>
+  <div class="loading-ring-wrap">
+    <svg class="loading-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="ring-bg"/><circle cx="50" cy="50" r="42" class="ring-fg" id="ringFg"/></svg>
+    <div class="loading-pct" id="loadingPct">0%</div>
+  </div>
+</div>
+<audio id="upfSound" src="UPF.mp3" preload="auto"></audio>
+
+<script>
+'use strict';
+const ADMIN_EMAIL='flypecorp@gmail.com',ADMIN_PASS='FlypeAdmin#Root2026!',ADMIN_PIN='00000';
+const PAY_IDLE_MS=10*60*1000;
+const firebaseConfig={apiKey:"AIzaSyDRGu3eIKuDbJ8Lzp4ohJHbYMS1Duly878",authDomain:"uralpf.firebaseapp.com",databaseURL:"https://uralpf-default-rtdb.europe-west1.firebasedatabase.app",projectId:"uralpf",storageBucket:"uralpf.firebasestorage.app",messagingSenderId:"8019302265",appId:"1:8019302265:web:65f1f14021ad64e3da01a8",measurementId:"G-YYQSYK7KJ6"};
+firebase.initializeApp(firebaseConfig);
+const db=firebase.database(),auth=firebase.auth();
+let USERS={},OPS={},LOANS={},CARDS={},CONFIG={},MESSAGES={},REQS={},TERMINALS={},TERMREQS={},REPORTS={},PAYMENTS={},BLOCKREQS={};
+let DATA_READY=false;
+
+/* ===== SVG-ИКОНОКИ (вместо эмодзи) ===== */
+const SI={
+  check:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`,
+  clock:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>`,
+  cross:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
+  lock:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
+  coin:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.2-1.8 2.5-1.8s2.5.8 2.5 1.8-1.2 1.7-2.5 1.7-2.5.7-2.5 1.7 1.2 1.8 2.5 1.8 2.5-.8 2.5-1.8"/></svg>`,
+  shield:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg>`,
+  warn:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>`,
+  eye:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>`,
+  qr:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM19 14h2M14 19h2M19 19h2M19 21h2"/></svg>`,
+  arrow:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`,
+  smile:`<svg width="44" height="44" viewBox="0 0 44 44"><defs><linearGradient id="smg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dff2f"/><stop offset="1" stop-color="#00c2ff"/></linearGradient></defs><circle cx="22" cy="22" r="21" fill="url(#smg)"/><path d="M13 26c3 4 15 4 18 0" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  smileBig:`<svg width="48" height="48" viewBox="0 0 48 48"><defs><linearGradient id="ckg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dff2f"/><stop offset="1" stop-color="#00c2ff"/></linearGradient></defs><path d="M10 26l10 10L42 12" stroke="url(#ckg)" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  payMark:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>`,
+  cardChip:`<svg width="120" height="76" viewBox="0 0 120 76"><defs><linearGradient id="bc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#123"/><stop offset="1" stop-color="#0a2a20"/></linearGradient></defs><rect x="2" y="2" width="116" height="72" rx="10" fill="url(#bc1)" stroke="rgba(255,255,255,.15)"/><rect x="18" y="16" width="22" height="16" rx="3" fill="#c9cdd6"/></svg>`,
+  menu:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`,
+  user:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+  home:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+  wallet:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>`,
+  cardIco:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>`,
+  logout:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+  terminal:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="7" y="5" width="10" height="6" rx="1"/><line x1="8" y1="15" x2="16" y2="15"/><line x1="8" y1="18" x2="12" y2="18"/></svg>`,
+  report:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`
+};
+function sizeIco(svg,s){return svg.replace('<svg ','<svg style="width:'+s+'px;height:'+s+'px" ')}
+
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const nowISO=()=>new Date().toISOString();
+const fmtMoney=n=>{const x=Number(n)||0;return x.toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2})+' ₽'};
+const fmtDate=iso=>{const d=new Date(iso);return isNaN(d)?'—':d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'})};
+const fmtDateTime=iso=>{const d=new Date(iso);return isNaN(d)?'—':d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const initials=fio=>String(fio||'').trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0).toUpperCase()).join('')||'?';
+const randomDigits=len=>{let s='';for(let i=0;i<len;i++)s+=Math.floor(Math.random()*10);return s};
+const SHA256=(function(){const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);function rotr(x,n){return(x>>>n)|(x<<(32-n))}function utf8Bytes(str){const out=[];for(let i=0;i<str.length;i++){let c=str.charCodeAt(i);if(c<0x80)out.push(c);else if(c<0x800){out.push(0xC0|(c>>6),0x80|(c&0x3F))}else if(c<0xD800||c>=0xE000){out.push(0xE0|(c>>12),0x80|((c>>6)&0x3F),0x80|(c&0x3F))}else{i++;c=0x10000+(((c&0x3FF)<<10)|(str.charCodeAt(i)&0x3FF));out.push(0xF0|(c>>18),0x80|((c>>12)&0x3F),0x80|((c>>6)&0x3F),0x80|(c&0x3F))}}return out}return function(msg){const bytes=utf8Bytes(msg);const bitLen=bytes.length*8;bytes.push(0x80);while(bytes.length%64!==56)bytes.push(0);const lenHi=Math.floor(bitLen/0x100000000);const lenLo=bitLen>>>0;bytes.push((lenHi>>>24)&0xFF,(lenHi>>>16)&0xFF,(lenHi>>>8)&0xFF,lenHi&0xFF);bytes.push((lenLo>>>24)&0xFF,(lenLo>>>16)&0xFF,(lenLo>>>8)&0xFF,lenLo&0xFF);let h0=0x6a09e667,h1=0xbb67ae85,h2=0x3c6ef372,h3=0xa54ff53a,h4=0x510e527f,h5=0x9b05688c,h6=0x1f83d9ab,h7=0x5be0cd19;const w=new Uint32Array(64);for(let off=0;off<bytes.length;off+=64){for(let i=0;i<16;i++)w[i]=(bytes[off+i*4]<<24)|(bytes[off+i*4+1]<<16)|(bytes[off+i*4+2]<<8)|bytes[off+i*4+3];for(let i=16;i<64;i++){const s0=rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3);const s1=rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0}let a=h0,b=h1,c=h2,d=h3,e=h4,f=h5,g=h6,h=h7;for(let i=0;i<64;i++){const S1=rotr(e,6)^rotr(e,11)^rotr(e,25);const ch=(e&f)^(~e&g);const t1=(h+S1+ch+K[i]+w[i])>>>0;const S0=rotr(a,2)^rotr(a,13)^rotr(a,22);const maj=(a&b)^(a&c)^(b&c);const t2=(S0+maj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}h0=(h0+a)>>>0;h1=(h1+b)>>>0;h2=(h2+c)>>>0;h3=(h3+d)>>>0;h4=(h4+e)>>>0;h5=(h5+f)>>>0;h6=(h6+g)>>>0;h7=(h7+h)>>>0}return[h0,h1,h2,h3,h4,h5,h6,h7].map(x=>x.toString(16).padStart(8,'0')).join('')}})();
+function makeHash(secret){const salt=uid()+uid();return{salt,hash:SHA256(salt+'::'+secret)}}
+function verifyHash(secret,salt,hash){return SHA256(salt+'::'+secret)===hash}
+const ssGet=(k,d)=>{try{const r=sessionStorage.getItem(k);return r?JSON.parse(r):d}catch(e){return d}};
+const ssSet=(k,v)=>sessionStorage.setItem(k,JSON.stringify(v));
+const ssDel=k=>sessionStorage.removeItem(k);
+function getSession(){const s=ssGet(SS.session,null);if(!s||!s.userId)return null;const u=USERS[s.userId];if(!u||u.blocked)return null;return{...s,user:u}}
+const SS={session:'upf_session'};
+function setSession(userId){ssSet(SS.session,{userId,loginAt:nowISO()});localStorage.setItem('upf_remembered',userId)}
+function clearSession(){ssDel(SS.session)}
+
+function toast(msg,type){const w=document.getElementById('toastWrap');if(!w)return;const t=document.createElement('div');t.className='toast';let ico='';if(type==='ok')ico=SI.check;if(type==='err')ico=SI.cross;if(type==='warn')ico=SI.warn;const col=type==='ok'?'#7dff2f':type==='err'?'#ff6b6b':type==='warn'?'#e0a53c':'';t.innerHTML=(ico?'<span style="color:'+col+'">'+sizeIco(ico,18)+'</span>':'')+'<span>'+esc(msg)+'</span>';w.appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),320)},2800)}
+function showModal(title,contentHTML){document.getElementById('modalTitle').innerHTML=title;document.getElementById('modalBody').innerHTML=contentHTML;document.getElementById('customModal').classList.add('open')}
+function closeModal(){document.getElementById('customModal').classList.remove('open')}
+function closeAllModals(){closeModal()}
+let _idle=null;const IDLE_LIMIT_MS=5*60*1000;
+function resetIdle(){if(_idle)clearTimeout(_idle);_idle=setTimeout(()=>{if(getSession()){clearSession();location.hash='#/login'}},IDLE_LIMIT_MS)}
+function startIdle(){if(!getSession())return;resetIdle();['mousemove','mousedown','keydown','scroll','touchstart','click'].forEach(ev=>{document.addEventListener(ev,resetIdle,{passive:true})})}
+function getGreeting(name){const h=new Date().getHours();let g;if(h>=5&&h<12)g='Доброе утро';else if(h>=12&&h<18)g='Добрый день';else if(h>=18&&h<23)g='Добрый вечер';else g='Доброй ночи';return g+', '+name+'!'}
+function getSeasonImage(){const m=new Date().getMonth();if(m>=2&&m<=4)return'spring.jpg';if(m>=5&&m<=7)return'summer.jpg';if(m>=8&&m<=10)return'autumn.jpg';return'winter.jpg'}
+async function showLoadingScreen(firstName){const screen=document.getElementById('loadingScreen'),greeting=document.getElementById('loadingGreeting'),landscape=document.getElementById('loadingLandscape'),ring=document.getElementById('ringFg'),pct=document.getElementById('loadingPct'),sound=document.getElementById('upfSound');greeting.textContent=getGreeting(firstName);landscape.style.backgroundImage=`url('${getSeasonImage()}')`;screen.style.display='flex';ring.style.strokeDashoffset='264';pct.textContent='0%';try{if(sound){sound.currentTime=0;await sound.play()}}catch(e){}return new Promise(resolve=>{let progress=0;const C=264;const iv=setInterval(()=>{progress=Math.min(100,progress+4+Math.random()*4);ring.style.strokeDashoffset=String(C*(1-progress/100));pct.textContent=Math.round(progress)+'%';if(progress>=100){clearInterval(iv);setTimeout(()=>{screen.style.display='none';resolve()},500)}},120)})}
+
+function initFirebaseSync(){
+  auth.signInAnonymously().catch(console.error);
+  db.ref('users').on('value',s=>{USERS=s.val()||{};if(DATA_READY)route()});
+  db.ref('operations').on('value',s=>{OPS=s.val()||{};if(DATA_READY)route()});
+  db.ref('loans').on('value',s=>{LOANS=s.val()||{};if(DATA_READY)route()});
+  db.ref('cards').on('value',s=>{CARDS=s.val()||{};autoUnblockExpired();if(DATA_READY)route()});
+  db.ref('config').on('value',s=>{CONFIG=s.val()||{};if(DATA_READY)route()});
+  db.ref('requests').on('value',s=>{REQS=s.val()||{};if(DATA_READY)route()});
+  db.ref('terminals').on('value',s=>{TERMINALS=s.val()||{};if(DATA_READY)route()});
+  db.ref('terminal_requests').on('value',s=>{TERMREQS=s.val()||{};if(DATA_READY)route()});
+  db.ref('reports').on('value',s=>{REPORTS=s.val()||{};if(DATA_READY)route()});
+  db.ref('payments').on('value',s=>{PAYMENTS=s.val()||{};syncPayListeners()});
+  db.ref('card_block_requests').on('value',s=>{BLOCKREQS=s.val()||{};if(DATA_READY)route()});
+  db.ref('messages').on('value',s=>{MESSAGES=s.val()||{};if(DATA_READY)checkNewMessages()});
+  DATA_READY=true;
+  db.ref('users').orderByChild('email').equalTo(ADMIN_EMAIL).once('value').then(snap=>{
+    if(!snap.exists()){const adminId='admin_'+uid();db.ref('users/'+adminId).set({id:adminId,lastname:'Администратор',name:'УПФ',fio:'Администратор УПФ',email:ADMIN_EMAIL,pass:makeHash(ADMIN_PASS),pin:makeHash(ADMIN_PIN),role:'admin',status:'active',createdAt:nowISO()})}
+  });
+}
+function autoUnblockExpired(){
+  const now=Date.now();
+  for(const id in CARDS){const c=CARDS[id];if(c.status==='blocked'&&c.blockedUntil&&new Date(c.blockedUntil).getTime()<=now){db.ref('cards/'+id).update({status:'active',blockedUntil:null,blockReason:null})}}
+}
+
+const routes={login:renderLogin,index:renderIndex,personal:renderPersonal,card:renderCard,account:renderAccount,admin:renderAdminPanel,terminal:renderTerminal,reports:renderReports,pay:renderPayPage};
+function parseHash(){const h=location.hash.replace(/^#\/?/,'');const[path,qs]=h.split('?');return{path:path||(getSession()?'index':'login'),params:new URLSearchParams(qs||'')}}
+function navigate(path,params){let h='#/'+path;if(params){const q=new URLSearchParams(params).toString();if(q)h+='?'+q}if(location.hash===h)route();else location.hash=h}
+async function route(){
+  if(!DATA_READY)return;
+  let{path,params}=parseHash();
+  if(path.startsWith('pay/')){params.set('token',path.split('/')[1]);path='pay'}
+  if(path==='pay'){closeAllModals();await routes.pay(params);return}
+  const sess=getSession();
+  if(!sess&&path!=='login'){location.replace('#/login');return}
+  if(sess&&path==='login'){location.replace('#/index');return}
+  if(sess&&sess.user.blocked){clearSession();location.replace('#/login?reason=blocked');return}
+  if(path==='terminal'&&window._termFlow&&window._termFlow!=='home'){checkReportGates();return}
+  closeAllModals();
+  await routes[path](params);
+  checkReportGates();
+}
+window.addEventListener('hashchange',route);
+
+function shell(activePage,bodyHTML){
+  const sess=getSession();const me=sess?sess.user:null;
+  const adminLink=(me&&me.role==='admin')?`<a data-nav="admin" class="${activePage==='admin'?'active':''}">${sizeIco(SI.user,22)} Админ</a>`:'';
+  const reportLink=(me&&me.role==='admin')?`<a data-nav="reports" class="${activePage==='reports'?'active':''}">${sizeIco(SI.report,22)} Отчёты</a>`:'';
+  const termLink=(me&&me.terminalApproved)?`<a data-nav="terminal" class="${activePage==='terminal'?'active':''}">${sizeIco(SI.terminal,22)} Терминал</a>`:'';
+  return`<header class="topbar"><h1>Семейная касса УПФ</h1><div class="user-chip">${me?esc(me.lastname||me.fio):''}</div></header>
+  <aside class="drawer"><div class="drawer-head" style="display:none"></div><nav>
+    <a data-nav="index" class="${activePage==='index'?'active':''}">${sizeIco(SI.home,22)} Главная</a>
+    <a data-nav="personal" class="${activePage==='personal'?'active':''}">${sizeIco(SI.wallet,22)} Личный счёт</a>
+    <a data-nav="card" class="${activePage==='card'?'active':''}">${sizeIco(SI.cardIco,22)} Карта</a>
+    ${termLink}<a data-nav="account" class="${activePage==='account'?'active':''}">${sizeIco(SI.user,22)} Аккаунт</a>
+    ${reportLink}${adminLink}
+  </nav><div class="drawer-foot"><a onclick="logout()">${sizeIco(SI.logout,22)} Выйти</a></div></aside>
+  <main class="page">${bodyHTML}</main>
+  <footer class="disclaimer">Это учётная система для семьи. Не является банком и не оказывает банковские услуги.</footer>
+  <nav class="bottom-nav">
+    <a data-nav="index" class="${activePage==='index'?'active':''}">${sizeIco(SI.home,24)} Главная</a>
+    <a data-nav="personal" class="${activePage==='personal'?'active':''}">${sizeIco(SI.wallet,24)} Личный</a>
+    <a data-nav="card" class="${activePage==='card'?'active':''}">${sizeIco(SI.cardIco,24)} Карта</a>
+    ${termLink}<a data-nav="account" class="${activePage==='account'?'active':''}">${sizeIco(SI.user,24)} Аккаунт</a>
+    ${reportLink}${adminLink}<a onclick="logout()" class="logout-btn">${sizeIco(SI.logout,24)} Выйти</a>
+  </nav>`;
+}
+function bindShell(){document.querySelectorAll('[data-nav]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();navigate(a.dataset.nav)})})}
+function logout(){clearSession();navigate('login')}
+
+async function renderLogin(params){
+  const rememberedId=localStorage.getItem('upf_remembered'),reason=params?params.get('reason'):null;
+  if(CONFIG.loginDisabled){document.getElementById('app').innerHTML=`<div class="auth-layout"><div class="auth-box" style="text-align:center;padding:40px"><h2 style="color:var(--red);margin-bottom:20px">Доступ ограничен</h2><p>Администратор ограничил доступ к входу, пожалуйста подождите.</p></div></div>`;return}
+  if(rememberedId&&!reason){const user=USERS[rememberedId];if(user){document.getElementById('app').innerHTML=`<div id="pinScreen"><div class="pin-content"><div class="pin-top"><div class="ava-small">${user.avatar?`<img src="${user.avatar}">`:initials(user.fio)}</div><div class="uname">${esc(user.name)} ${esc(user.lastname)}</div><div class="uhint">Введите PIN-код</div><div class="pin-dots" id="pinDots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div><div id="pinLocked" style="display:none;color:#fff;text-align:center;padding:16px;background:rgba(255,0,0,.3);border-radius:12px;margin-bottom:20px"><div>Вход заблокирован.</div><button class="btn ghost small" style="margin-top:10px;color:#000;background:#fff" onclick="localStorage.removeItem('upf_remembered');window.location.reload()">Войти по email и паролю</button></div><div class="pin-pad" id="pinPad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="fn" data-k="switch">Другой</button><button data-k="0">0</button><button class="fn" data-k="del">⌫</button></div></div></div>`;let pinAttempts=0,pinBuf='';document.getElementById('pinPad').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='switch'){localStorage.removeItem('upf_remembered');window.location.reload();return}if(k==='del'){pinBuf=pinBuf.slice(0,-1);updateDots();return}if(pinAttempts>=3)return;if(pinBuf.length>=5)return;pinBuf+=k;updateDots();if(pinBuf.length===5){if(verifyHash(pinBuf,user.pin.salt,user.pin.hash)){setSession(user.id);await showLoadingScreen(user.name||user.fio.split(' ')[0]);navigate('index')}else{document.getElementById('pinDots').classList.add('shake');setTimeout(()=>document.getElementById('pinDots').classList.remove('shake'),400);pinAttempts++;pinBuf='';updateDots();if(pinAttempts>=3){document.getElementById('pinLocked').style.display='block';document.getElementById('pinPad').style.display='none'}else{toast('Неверный PIN-код','err')}}}});function updateDots(){document.querySelectorAll('#pinDots .dot').forEach((d,i)=>d.classList.toggle('filled',i<pinBuf.length))}return}}
+  document.getElementById('app').innerHTML=`<div class="auth-layout"><div class="auth-box"><div class="auth-brand"><div class="logo">УПФ</div><h1>Семейная касса</h1></div><div class="auth-tabs" id="authTabs"><button data-tab="login" class="active">Вход</button><button data-tab="register">Регистрация</button></div><form id="loginForm" novalidate><div class="field"><label>Email</label><input type="email" id="loginEmail" style="background:#e8f0fe;color:#000"></div><div class="field"><label>Пароль</label><input type="password" id="loginPass" style="background:#e8f0fe;color:#000"></div><div id="loginMsg" style="color:var(--red);font-size:13px;margin-bottom:10px"></div><button class="btn block" type="submit">Войти</button></form><form id="regForm" style="display:none" novalidate><div class="row-2"><div class="field"><label>Фамилия</label><input type="text" id="regLastname"></div><div class="field"><label>Имя</label><input type="text" id="regName"></div></div><div class="field"><label>Email</label><input type="email" id="regEmail"></div><div class="field"><label>Пароль</label><input type="password" id="regPass"></div><div class="field"><label>PIN (5 цифр)</label><input type="password" id="regPin" maxlength="5"></div><div id="regMsg" style="color:var(--red);font-size:13px;margin-bottom:10px"></div><button class="btn block" type="submit">Зарегистрироваться</button></form></div></div>`;
+  document.getElementById('authTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#authTabs button').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('loginForm').style.display=b.dataset.tab==='login'?'block':'none';document.getElementById('regForm').style.display=b.dataset.tab==='register'?'block':'none'});
+  document.getElementById('loginForm').addEventListener('submit',async e=>{e.preventDefault();const email=document.getElementById('loginEmail').value.trim().toLowerCase(),pass=document.getElementById('loginPass').value;const user=Object.values(USERS).find(u=>u.email===email);if(!user){document.getElementById('loginMsg').textContent='Пользователь не найден';return}if(!verifyHash(pass,user.pass.salt,user.pass.hash)){document.getElementById('loginMsg').textContent='Неверный пароль';return}if(user.blocked){document.getElementById('loginMsg').textContent='Аккаунт заблокирован';return}setSession(user.id);await showLoadingScreen(user.name||user.fio.split(' ')[0]);navigate('index')});
+  document.getElementById('regForm').addEventListener('submit',async e=>{e.preventDefault();const lastname=document.getElementById('regLastname').value.trim(),name=document.getElementById('regName').value.trim(),email=document.getElementById('regEmail').value.trim().toLowerCase(),pass=document.getElementById('regPass').value,pin=document.getElementById('regPin').value;if(!lastname||!name||!email||!pass||!pin)return;if(Object.values(USERS).some(u=>u.email===email)){document.getElementById('regMsg').textContent='Email занят';return}const newUser={id:uid(),lastname,name,fio:`${lastname} ${name}`,email,pass:makeHash(pass),pin:makeHash(pin),role:'member',status:'active',createdAt:nowISO()};await db.ref('users/'+newUser.id).set(newUser);document.getElementById('regMsg').style.color='var(--sber-green)';document.getElementById('regMsg').textContent='Успешно! Войдите.';setTimeout(()=>{document.querySelector('#authTabs button[data-tab="login"]').click()},1000)})
+}
+
+function getTreasuryBalance(){let bal=0;for(const id in OPS){const op=OPS[id];if(op.type==='contribute')bal+=op.amount;else if(op.type==='loan_out')bal-=op.amount;else if(op.type==='loan_return')bal+=op.amount;else if(op.type==='personal_to_treasury')bal+=op.amount;else if(op.type==='admin_treasury_out')bal-=op.amount}return Math.max(0,bal)}
+function getUserContributed(userId){let s=0;for(const id in OPS){const op=OPS[id];if(op.userId===userId&&(op.type==='contribute'||op.type==='personal_to_treasury'))s+=op.amount}return s}
+function getPersonalBalance(userId){let b=0;for(const id in OPS){const op=OPS[id];if(op.type==='personal_deposit'&&op.userId===userId)b+=op.amount;else if(op.type==='personal_withdraw'&&op.userId===userId)b-=op.amount;else if(op.type==='personal_to_treasury'&&op.userId===userId)b-=op.amount;else if(op.type==='transfer_out'&&op.userId===userId)b-=op.amount;else if(op.type==='transfer_in'&&op.targetUserId===userId)b+=op.amount;else if(op.type==='terminal_credit'&&op.userId===userId)b+=op.amount;else if(op.type==='terminal_debit'&&op.userId===userId)b-=op.amount}return Math.max(0,b)}
+function getActiveLoan(userId){for(const id in LOANS){if(LOANS[id].userId===userId&&LOANS[id].status==='active')return LOANS[id]}return null}
+function getUserCard(userId){for(const id in CARDS){if(CARDS[id].userId===userId)return CARDS[id]}return null}
+function opTypeLabel(t){const m={contribute:'Взнос',loan_out:'Выдача займа',loan_return:'Возврат займа',personal_to_treasury:'Взнос в казну',admin_treasury_out:'Выдача из казны',personal_deposit:'Пополнение',personal_withdraw:'Снятие',transfer_out:'Перевод',transfer_in:'Перевод',terminal_credit:'Начисление с терминала',terminal_debit:'Оплата через терминал'};return m[t]||t}
+function checkNewMessages(){const sess=getSession();if(!sess)return;const me=sess.user;const seenIds=JSON.parse(localStorage.getItem('seen_messages')||'[]');for(const id in MESSAGES){const msg=MESSAGES[id];if((msg.target==='all'||msg.target===me.id)&&!seenIds.includes(id)){showModal(sizeIco(SI.user,20)+' Сообщение от администратора',`<p style="font-size:16px;line-height:1.5">${esc(msg.text)}</p><div style="font-size:12px;color:var(--text-muted);margin-top:20px">${fmtDateTime(msg.ts)}</div><button class="btn block" style="margin-top:20px" onclick="closeModal();markMessageSeen('${id}')">Понятно</button>`);break}}}
+window.markMessageSeen=(id)=>{const seenIds=JSON.parse(localStorage.getItem('seen_messages')||'[]');if(!seenIds.includes(id)){seenIds.push(id);localStorage.setItem('seen_messages',JSON.stringify(seenIds))}closeModal()};
+
+async function renderIndex(){const sess=getSession();if(!sess)return;const me=sess.user;document.getElementById('app').innerHTML=shell('index',`<h2 class="page-title">Главная</h2><div class="treasury-wrap"><div class="treasury"><div class="label">Общая казна</div><div class="amount">${fmtMoney(getTreasuryBalance())}</div><div class="sub">Участников: ${Object.values(USERS).filter(u=>u.status==='active'||u.role==='admin').length}</div></div></div><h3 class="section-title">Участники</h3><div class="members-grid" id="membersGrid"></div><h3 class="section-title">История операций</h3><div class="table-wrap"><table class="tbl" id="opsTable"><thead><tr><th>Дата</th><th>Участник</th><th>Операция</th><th>Сумма</th></tr></thead><tbody></tbody></table></div>`);bindShell();startIdle();const grid=document.getElementById('membersGrid');grid.innerHTML=Object.values(USERS).map(u=>{const contributed=getUserContributed(u.id),loan=getActiveLoan(u.id),debtStr=loan?`долг ${fmtMoney(loan.amount+Math.round(loan.amount*.1))}`:'без долга',debtClass=loan?'mdebt':'mdebt none';return`<div class="member-circle" onclick="openMember('${u.id}')"><div class="ava">${u.avatar?`<img src="${u.avatar}">`:initials(u.fio)}</div><div class="mname">${esc(u.name||u.lastname||u.email)}</div><div class="mcontrib">${fmtMoney(contributed)}</div><div class="${debtClass}">${debtStr}</div></div>`}).join('');const tbody=document.querySelector('#opsTable tbody');tbody.innerHTML=Object.values(OPS).reverse().slice(0,20).map(op=>`<tr><td>${fmtDateTime(op.ts)}</td><td>${esc(op.userName)}</td><td>${opTypeLabel(op.type)}</td><td>${fmtMoney(op.amount)}</td></tr>`).join('')}
+window.openMember=(userId)=>{const me=getSession().user,u=USERS[userId];if(!u)return;const loan=getActiveLoan(userId);let html=`<p>Вклад: <b>${fmtMoney(getUserContributed(userId))}</b></p>`;if(loan)html+=`<p>Заём: <b>${fmtMoney(loan.amount)}</b> (К возврату: ${fmtMoney(loan.amount+Math.round(loan.amount*.1))})</p>`;else html+=`<p>Активного займа нет.</p>`;if(u.id===me.id)html+=`<div class="btn-row"><button class="btn small" onclick="openTreasuryAction('deposit')">Внести в казну</button>${!loan?`<button class="btn ghost small" onclick="openTreasuryAction('loan')">Взять заём</button>`:`<button class="btn red small" onclick="openTreasuryAction('return')">Вернуть</button>`}</div>`;showModal(esc(u.fio),html)};
+window.openTreasuryAction=(type)=>{const titles={deposit:'Внести в казну',loan:'Взять заём',return:'Вернуть заём'};showModal(titles[type],`<div class="field"><label>Сумма</label><input type="number" id="actionAmount" placeholder="Введите сумму"></div><button class="btn block" onclick="executeTreasuryAction('${type}')">Подтвердить</button>`)};
+window.executeTreasuryAction=async(type)=>{const me=getSession().user,amtEl=document.getElementById('actionAmount'),amt=Number(amtEl?amtEl.value:0);if(!amt||amt<=0){toast('Введите корректную сумму','err');return}closeModal();const id=uid();if(type==='deposit'){if(CONFIG.depositsDisabled){toast('Администратор ограничил взносы.','err');return}if(getPersonalBalance(me.id)<amt){toast('Недостаточно на личном счёте','err');return}await db.ref('operations/'+id).set({id,userId:me.id,userName:me.fio,type:'personal_to_treasury',amount:amt,ts:nowISO()});toast('Внесено в казну','ok')}else if(type==='loan'){if(CONFIG.loansDisabled){toast('Администратор ограничил займы.','err');return}if(getTreasuryBalance()<amt){toast('В казне нет столько','err');return}const loanId=uid(),due=new Date();due.setDate(due.getDate()+30);const updates={};updates['loans/'+loanId]={id:loanId,userId:me.id,userName:me.fio,amount:amt,percent:10,takenAt:nowISO(),dueDate:due.toISOString(),status:'active'};updates['operations/'+id]={id,userId:me.id,userName:me.fio,type:'loan_out',amount:amt,ts:nowISO(),comment:'Выдача займа'};const id2=uid();updates['operations/'+id2]={id:id2,userId:me.id,userName:me.fio,type:'personal_deposit',amount:amt,ts:nowISO(),comment:'Зачисление займа'};await db.ref().update(updates);toast('Заём взят','ok')}else if(type==='return'){if(CONFIG.returnsDisabled){toast('Администратор ограничил возврат.','err');return}const loan=getActiveLoan(me.id);if(!loan)return;if(getPersonalBalance(me.id)<amt){toast('Недостаточно средств на личном','err');return}const totalDebt=loan.amount+Math.round(loan.amount*(loan.percent||0)/100);let newLoanAmount=loan.amount,isFullyClosed=false;if(amt>=totalDebt)isFullyClosed=true;else newLoanAmount=loan.amount-amt;const updates={},id1=uid(),id2=uid();updates['operations/'+id1]={id:id1,userId:me.id,userName:me.fio,type:'personal_withdraw',amount:amt,ts:nowISO(),comment:'Списание на возврат долга'};updates['operations/'+id2]={id:id2,userId:me.id,userName:me.fio,type:'loan_return',amount:amt,ts:nowISO(),comment:'Возврат части займа в казну'};if(isFullyClosed)updates['loans/'+loan.id+'/status']='returned';else updates['loans/'+loan.id+'/amount']=newLoanAmount;await db.ref().update(updates);toast('Долг уменьшен на '+fmtMoney(amt),'ok')}if(location.hash.includes('index'))renderIndex();if(location.hash.includes('personal'))renderPersonal()};
+window.showDeposit=()=>{showModal('Пополнить',`<div class="field"><input type="number" id="inpAmt" placeholder="Сумма"></div><button class="btn block" onclick="doAction('deposit')">Пополнить</button>`)};
+window.showWithdraw=()=>{showModal('Снять',`<div class="field"><input type="number" id="inpAmt" placeholder="Сумма"></div><button class="btn block" onclick="doAction('withdraw')">Снять</button>`)};
+window.showTransfer=()=>{showModal('Перевод',`<div style="text-align:center;padding:20px 0"><h3 style="color:var(--red);margin-bottom:10px">Функция в разработке</h3><p style="font-size:15px;line-height:1.5">Извините, перевод средств пока недоступен.<br>Мы работаем над этим!</p><button class="btn ghost block" style="margin-top:20px" onclick="closeModal()">Понятно</button></div>`)};
+window.doAction=async(type)=>{const amtEl=document.getElementById('inpAmt'),amt=Number(amtEl?amtEl.value:0);if(!amt||amt<=0){toast('Введите сумму','err');return}if(CONFIG.depositsDisabled){toast('Администратор ограничил операции.','err');return}const me=getSession().user,ts=nowISO();closeModal();if(type==='deposit'){const reqId=uid(),req={id:reqId,type:'deposit',userId:me.id,userName:me.fio,amount:amt,ts,status:'pending'};await db.ref('requests/'+reqId).set(req);toast('Заявка на пополнение отправлена админу','ok')}else if(type==='withdraw'){if(getPersonalBalance(me.id)<amt){toast('Недостаточно средств','err');return}const id=uid();await db.ref('operations/'+id).set({id,userId:me.id,userName:me.fio,type:'personal_withdraw',amount:amt,ts});toast('Снято','ok')}if(location.hash.includes('personal'))renderPersonal();if(location.hash.includes('index'))renderIndex()};
+async function renderPersonal(){const sess=getSession();if(!sess)return;const me=sess.user;document.getElementById('app').innerHTML=shell('personal',`<h2 class="page-title">Личный счёт</h2><div class="card"><div style="color:var(--text-muted)">Баланс</div><div style="font-size:36px;font-weight:700;margin:8px 0">${fmtMoney(getPersonalBalance(me.id))}</div><div class="btn-row" style="justify-content:center"><button class="btn" onclick="showDeposit()">Положить</button><button class="btn ghost" onclick="showWithdraw()">Снять</button><button class="btn ghost" onclick="showTransfer()">Перевести</button></div></div>`);bindShell();startIdle()}
+
+/* ===== ВКЛАДКА КАРТА (пункты 1 и 3) ===== */
+window._cardRevealTimer=null;
+async function renderCard(){
+  const sess=getSession();if(!sess)return;const me=sess.user;
+  const card=getUserCard(me.id);
+  const blockReq=Object.values(BLOCKREQS).find(r=>r.userId===me.id&&r.status==='pending');
+  let cardHtml='';
+  if(!card){
+    cardHtml=`<div class="card" style="text-align:center;padding:40px 20px"><p style="margin-bottom:20px;font-size:16px">У вас ещё нет карты. Оформите её, чтобы получить доступ к личному счёту.</p><button class="btn" onclick="issueCard()">Оформить карту</button></div>`;
+  }else{
+    const isBlocked24=card.status==='blocked'&&card.blockedUntil&&new Date(card.blockedUntil).getTime()>Date.now();
+    let statusLabel='Активна',statusClass='',statusIco=SI.check;
+    if(card.status==='blocked'){statusLabel=isBlocked24?'Блок 24ч':'Заблокирована';statusClass='blocked';statusIco=SI.lock}
+    else if(card.status==='pending_block'){statusLabel='Ожидает блокировки';statusClass='pending';statusIco=SI.clock}
+    else if(card.status==='pending_unblock'){statusLabel='Ожидает разблокировки';statusClass='pending';statusIco=SI.clock}
+    const qrData='UPF:'+card.number;
+    cardHtml=`
+      <div class="card-new">
+        ${statusClass?`<div class="card-new-status ${statusClass}">${sizeIco(statusIco,12)} ${statusLabel}</div>`:''}
+        <div class="card-new-top">
+          <div><div class="card-new-brand">УПФ</div><div style="font-size:11px;opacity:.7;margin-top:2px">УралПромФонд</div></div>
+          <div class="card-new-chip"></div>
+        </div>
+        <div class="card-new-mid"><div class="card-qr hidden-data" id="cardQrWrap"></div></div>
+        <div class="card-new-num hidden-data" id="cardNumDisp">•••• •••• ••</div>
+        <div class="card-new-bottom">
+          <div><div class="card-new-label">Владелец</div><div class="card-new-name">${esc(me.fio)}</div></div>
+          <div style="text-align:right"><div class="card-new-label">Код</div><div class="card-new-code hidden-data" id="cardCodeDisp">•••</div></div>
+        </div>
+      </div>
+      <button class="reveal-link" id="revealBtn" onclick="revealCardData()">${sizeIco(SI.eye,15)} Показать данные</button>
+      <div class="card-pin-block">
+        <h4>${sizeIco(SI.shield,18)} PIN-код карты (4 цифры)</h4>
+        <div class="info">Используется для подтверждения оплаты на терминале. ${card.pin4ChangedAt?'Последнее изменение: '+fmtDate(card.pin4ChangedAt):'Не установлен'}</div>
+        <button class="btn block" onclick="changeCardPin4()">Изменить PIN-код карты</button>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <h3 style="margin-top:0">Управление картой</h3>
+        ${isBlocked24?`<p style="color:var(--red);font-size:13px">${sizeIco(SI.clock,14)} Карта заблокирована после 3 неверных попыток PIN. Автоматическая разблокировка: ${fmtDateTime(card.blockedUntil)}</p>`:''}
+        ${card.status==='active'&&!blockReq?`<button class="btn red block" onclick="requestBlockCard()">Заблокировать карту</button>`:''}
+        ${card.status==='blocked'&&!blockReq?`<button class="btn block" onclick="requestUnblockCard()">Разблокировать карту (будет выпущена новая)</button>`:''}
+        ${blockReq?`<p style="color:var(--text-muted);text-align:center;display:flex;align-items:center;justify-content:center;gap:6px">${sizeIco(SI.clock,14)} Заявка на ${blockReq.type==='block'?'блокировку':'разблокировку'} на рассмотрении у администратора</p>`:''}
+      </div>`;
+  }
+  document.getElementById('app').innerHTML=shell('card',`<h2 class="page-title">Карта<div class="title-actions"><button class="icon-btn" onclick="openCardScanner()" title="Сканировать QR">${sizeIco(SI.qr,22)}</button></div></h2>${cardHtml}`);
+  bindShell();startIdle();
+  if(card){
+    setTimeout(()=>{
+      const wrap=document.getElementById('cardQrWrap');
+      if(wrap){wrap.innerHTML='';new QRCode(wrap,{text:'UPF:'+card.number,width:120,height:120,colorDark:'#04130e',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H})}
+    },80);
+  }
+}
+window.revealCardData=()=>{
+  const me=getSession().user,card=getUserCard(me.id);if(!card)return;
+  if(!card.pin4){toast('Сначала установите PIN-код карты','warn');changeCardPin4();return}
+  showModal('Подтвердите PIN-код карты',`
+    <p class="pp-note" style="color:var(--text-muted)">Введите 4-значный PIN карты, чтобы увидеть данные на 30 секунд.</p>
+    <div class="pin-dots" id="rvDots" style="margin-bottom:20px"><span class="dot" style="background:var(--input-bg)"></span><span class="dot" style="background:var(--input-bg)"></span><span class="dot" style="background:var(--input-bg)"></span><span class="dot" style="background:var(--input-bg)"></span></div>
+    <div class="pin-pad" id="rvPad" style="max-width:300px;margin:0 auto">
+      <button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('1')">1</button><button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('2')">2</button><button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('3')">3</button>
+      <button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('4')">4</button><button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('5')">5</button><button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('6')">6</button>
+      <button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('7')">7</button><button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('8')">8</button><button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('9')">9</button>
+      <button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('del')">⌫</button><button style="background:var(--input-bg);color:var(--text-main)" onclick="rvKey('0')">0</button><button style="background:transparent;color:var(--text-muted)" onclick="closeModal()">Отмена</button>
+    </div>`);
+  window._rvBuf='';
+  window.rvKey=(k)=>{if(k==='del'){window._rvBuf=window._rvBuf.slice(0,-1);rvDots();return}if(window._rvBuf.length>=4)return;window._rvBuf+=k;rvDots();if(window._rvBuf.length===4){if(verifyHash(window._rvBuf,card.pin4.salt,card.pin4.hash)){closeModal();showCardData(card)}else{document.getElementById('rvDots').classList.add('shake');setTimeout(()=>document.getElementById('rvDots').classList.remove('shake'),400);window._rvBuf='';rvDots();toast('Неверный PIN карты','err')}}};
+  function rvDots(){document.querySelectorAll('#rvDots .dot').forEach((d,i)=>d.classList.toggle('filled',i<window._rvBuf.length))}
+  setTimeout(()=>{const i=document.querySelector('#rvPad');if(i)i.focus()},100);
+};
+function showCardData(card){
+  const num=card.number,code=card.code;
+  const numEl=document.getElementById('cardNumDisp'),codeEl=document.getElementById('cardCodeDisp'),qrEl=document.getElementById('cardQrWrap'),btn=document.getElementById('revealBtn');
+  if(!numEl)return;
+  numEl.textContent=num.replace(/(.{4})/g,'$1 ').trim();numEl.classList.remove('hidden-data');
+  codeEl.textContent=code;codeEl.classList.remove('hidden-data');
+  qrEl.classList.remove('hidden-data');
+  let left=30;
+  btn.innerHTML=`<span class="reveal-timer">${sizeIco(SI.clock,15)} Скрыть через ${left} с</span>`;
+  btn.onclick=hideCardData;
+  if(window._cardRevealTimer)clearInterval(window._cardRevealTimer);
+  window._cardRevealTimer=setInterval(()=>{left--;const el=document.getElementById('revealBtn');if(el)el.innerHTML=`<span class="reveal-timer">${sizeIco(SI.clock,15)} Скрыть через ${left} с</span>`;if(left<=0)hideCardData()},1000);
+  function hideCardData(){clearInterval(window._cardRevealTimer);window._cardRevealTimer=null;const n=document.getElementById('cardNumDisp'),c=document.getElementById('cardCodeDisp'),q=document.getElementById('cardQrWrap'),b=document.getElementById('revealBtn');if(n){n.textContent='•••• •••• ••';n.classList.add('hidden-data')}if(c){c.textContent='•••';c.classList.add('hidden-data')}if(q)q.classList.add('hidden-data');if(b){b.innerHTML=`${sizeIco(SI.eye,15)} Показать данные`;b.onclick=revealCardData}}
+}
+window.issueCard=async()=>{const me=getSession().user;if(getUserCard(me.id)){toast('Карта уже существует','err');return}const cardId=uid();const newCard={id:cardId,userId:me.id,number:randomDigits(10),code:randomDigits(3),pin4:null,pin4ChangedAt:null,status:'active',issuedAt:nowISO()};await db.ref('cards/'+cardId).set(newCard);toast('Карта успешно выпущена!','ok');renderCard()};
+window.changeCardPin4=()=>{const me=getSession().user,card=getUserCard(me.id);if(!card)return;if(card.pin4ChangedAt){const last=new Date(card.pin4ChangedAt),now=new Date(),days=(now-last)/(1000*60*60*24);if(days<30){toast(`PIN можно изменить через ${Math.ceil(30-days)} дн.`,'err');return}}showModal('Изменение PIN-кода карты',`<p style="font-size:14px;color:var(--text-muted);margin-bottom:14px">Для смены PIN введите пароль и 5-значный PIN от аккаунта.</p><div class="field"><label>Пароль от аккаунта</label><input type="password" id="chPinPass"></div><div class="field"><label>PIN от аккаунта (5 цифр)</label><input type="password" id="chPinAcc" maxlength="5"></div><div class="field"><label>Новый PIN карты (4 цифры)</label><input type="password" id="chPinNew" maxlength="4"></div><button class="btn block" onclick="confirmChangePin4()">Сохранить</button>`);setTimeout(()=>{const i=document.getElementById('chPinPass');if(i)i.focus()},100)};
+window.confirmChangePin4=async()=>{const me=getSession().user,card=getUserCard(me.id);const pass=document.getElementById('chPinPass').value,accPin=document.getElementById('chPinAcc').value,newPin=document.getElementById('chPinNew').value;if(!verifyHash(pass,me.pass.salt,me.pass.hash)){toast('Неверный пароль','err');return}if(!verifyHash(accPin,me.pin.salt,me.pin.hash)){toast('Неверный PIN аккаунта','err');return}if(!/^\d{4}$/.test(newPin)){toast('PIN должен быть 4 цифры','err');return}await db.ref('cards/'+card.id).update({pin4:makeHash(newPin),pin4ChangedAt:nowISO()});closeModal();toast('PIN-код карты изменён','ok')};
+window.requestBlockCard=()=>{const me=getSession().user,card=getUserCard(me.id);if(!card)return;showModal('Запрос на блокировку карты',`<p style="font-size:14px;color:var(--text-muted);margin-bottom:14px">Для подтверждения введите 5-значный PIN и пароль от аккаунта. Администратор проверит, что это действительно вы.</p><div class="field"><label>PIN от аккаунта (5 цифр)</label><input type="password" id="blkPin" maxlength="5"></div><div class="field"><label>Пароль от аккаунта</label><input type="password" id="blkPass"></div><div class="field"><label>Причина (необязательно)</label><input type="text" id="blkReason" placeholder="Утеря, компрометация..."></div><button class="btn red block" onclick="submitBlockCard('block')">Отправить запрос на блокировку</button>`);setTimeout(()=>{const i=document.getElementById('blkPin');if(i)i.focus()},100)};
+window.requestUnblockCard=()=>{const me=getSession().user,card=getUserCard(me.id);if(!card)return;showModal('Запрос на разблокировку (новая карта)',`<p style="font-size:14px;color:var(--text-muted);margin-bottom:14px">Старая карта будет удалена, будет выпущена новая с новыми номером и кодом. Для подтверждения введите PIN и пароль.</p><div class="field"><label>PIN от аккаунта (5 цифр)</label><input type="password" id="blkPin" maxlength="5"></div><div class="field"><label>Пароль от аккаунта</label><input type="password" id="blkPass"></div><button class="btn block" onclick="submitBlockCard('unblock')">Отправить запрос на разблокировку</button>`);setTimeout(()=>{const i=document.getElementById('blkPin');if(i)i.focus()},100)};
+window.submitBlockCard=async(type)=>{const me=getSession().user,card=getUserCard(me.id);const pin=document.getElementById('blkPin').value,pass=document.getElementById('blkPass').value,reason=document.getElementById('blkReason')?.value||'';if(!verifyHash(pin,me.pin.salt,me.pin.hash)){toast('Неверный PIN','err');return}if(!verifyHash(pass,me.pass.salt,me.pass.hash)){toast('Неверный пароль','err');return}const reqId=uid();await db.ref('card_block_requests/'+reqId).set({id:reqId,cardId:card.id,userId:me.id,userName:me.fio,type,status:'pending',reason,ts:nowISO()});if(type==='block')await db.ref('cards/'+card.id).update({status:'pending_block'});else await db.ref('cards/'+card.id).update({status:'pending_unblock'});closeModal();toast('Запрос отправлен администратору','ok');renderCard()};
+
+/* ===== СКАНЕР QR ВО ВКЛАДКЕ КАРТА (пункт 3) ===== */
+window._cardScanner=null;
+window.openCardScanner=()=>{
+  showModal(sizeIco(SI.qr,20)+' Сканирование QR',`
+    <p class="pp-note" style="color:var(--text-muted)">Наведите камеру на QR-код УПФ (карты или терминала оплаты).</p>
+    <div id="cardScanner"></div>
+    <button class="btn ghost block" style="margin-top:14px" onclick="stopCardScanner();closeModal()">Закрыть</button>`);
+  setTimeout(async()=>{
+    try{
+      const scanner=new Html5Qrcode('cardScanner');
+      window._cardScanner=scanner;
+      await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:220,height:220}},async(text)=>{
+        await stopCardScanner();
+        handleCardScan(text);
+      },()=>{});
+    }catch(e){document.getElementById('cardScanner').innerHTML=`<div style="color:#ff6b6b;text-align:center;padding:20px;font-size:13px">${sizeIco(SI.warn,18)} Нет доступа к камере: ${esc(e.message)}</div>`}
+  },150);
+};
+async function stopCardScanner(){if(window._cardScanner){try{await window._cardScanner.stop()}catch(e){}window._cardScanner=null}}
+async function handleCardScan(text){
+  closeModal();
+  const t=(text||'').trim();
+  // Ссылка на оплату: полная или #/pay/token
+  const payMatch=t.match(/#\/pay\/([a-z0-9]+)/i);
+  if(payMatch){location.hash='#/pay/'+payMatch[1];return}
+  // QR карты: UPF:1234567890
+  const cardMatch=t.match(/^UPF:(\d{10})$/i);
+  if(cardMatch){
+    const card=Object.values(CARDS).find(c=>c.number===cardMatch[1]);
+    if(!card){toast('Карта не найдена','err');return}
+    const owner=USERS[card.userId];
+    showModal(sizeIco(SI.cardIco,20)+' Карта УПФ',`
+      <p style="font-size:15px;line-height:1.7">Владелец: <b>${esc(owner?owner.fio:'—')}</b><br>Номер: <b>${card.number.replace(/(.{4})/g,'$1 ').trim()}</b><br>Статус: <b>${card.status==='active'?'Активна':'Неактивна'}</b></p>
+      <p style="font-size:13px;color:var(--text-muted);margin-top:10px">Оплата по QR карты доступна только на терминале.</p>
+      <button class="btn block" onclick="closeModal()">Понятно</button>`);
+    return;
+  }
+  toast('Не тот QR. Я принимаю только QR-коды от УПФ. Попробуйте другой','err');
+}
+
+async function renderAccount(){
+  const sess=getSession();if(!sess)return;let me=sess.user;
+  const savedTheme=localStorage.getItem('upf_theme')||'light';document.documentElement.setAttribute('data-theme',savedTheme);
+  const req=TERMREQS[me.id];
+  let termHtml='';
+  if(me.terminalApproved){const t=TERMINALS[me.id];termHtml=`<p style="display:flex;align-items:center;gap:6px"><span style="color:var(--sber-green)">${sizeIco(SI.check,16)}</span> Терминал оформлен. Номер: <b>№${t?t.number:'—'}</b></p><button class="btn block" onclick="navigate('terminal')">Открыть терминал</button><button class="btn ghost block" style="margin-top:10px" onclick="unlinkTerminal()">Отвязать терминал</button>`}
+  else if(req&&req.status==='pending'){termHtml=`<p style="display:flex;align-items:center;gap:6px;color:var(--text-muted)">${sizeIco(SI.clock,16)} Заявка на оформление терминала отправлена. Ожидайте решения администратора.</p>`}
+  else if(req&&req.status==='rejected'){termHtml=`<p style="display:flex;align-items:center;gap:6px;color:var(--red)">${sizeIco(SI.cross,16)} Заявка отклонена. Обратитесь к администратору.</p><button class="btn ghost block" onclick="requestTerminal()">Отправить заявку повторно</button>`}
+  else{termHtml=`<p>Оформите собственный платёжный терминал для приёма оплат.</p><button class="btn block" onclick="requestTerminal()">Оформить терминал</button>`}
+  document.getElementById('app').innerHTML=shell('account',`<h2 class="page-title">Аккаунт</h2><div class="theme-toggle"><span>Тёмная тема</span><label class="switch"><input type="checkbox" id="themeToggle" ${savedTheme==='dark'?'checked':''}><span class="slider"></span></label></div><div class="card"><h3 style="margin-top:0">Профиль</h3><div class="avatar-edit"><div class="avatar-preview" id="avatarPreview">${me.avatar?`<img src="${me.avatar}">`:initials(me.fio)}</div><div><button class="btn ghost small" onclick="document.getElementById('avatarInput').click()">Изменить фото</button><input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="uploadAvatar(event)"></div></div><div class="field"><label>ФИО</label><input type="text" id="accFio" value="${esc(me.fio)}"></div><button class="btn" onclick="updateAccount('fio')">Сохранить ФИО</button></div><div class="card"><h3 style="margin-top:0">Сменить пароль</h3><div class="field"><label>Старый пароль</label><input type="password" id="oldPass"></div><div class="field"><label>Новый пароль (мин. 6 символов)</label><input type="password" id="accPass"></div><button class="btn" onclick="updateAccount('pass')">Сменить</button></div><div class="card"><h3 style="margin-top:0">Сменить PIN</h3><div class="field"><label>Текущий пароль</label><input type="password" id="oldPinPass"></div><div class="field"><label>Новый PIN (5 цифр)</label><input type="password" id="accPin" maxlength="5"></div><button class="btn" onclick="updateAccount('pin')">Сменить</button></div><div class="card" style="border:2px solid var(--sber-green)"><h3 style="margin-top:0">Терминал</h3>${termHtml}</div>`);
+  bindShell();startIdle();
+  const toggle=document.getElementById('themeToggle');if(toggle)toggle.addEventListener('change',e=>{const theme=e.target.checked?'dark':'light';document.documentElement.setAttribute('data-theme',theme);localStorage.setItem('upf_theme',theme)})
+}
+window.uploadAvatar=async(event)=>{const file=event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{const img=new Image();img.onload=async()=>{const canvas=document.createElement('canvas');canvas.width=200;canvas.height=200;const ctx=canvas.getContext('2d'),size=Math.min(img.width,img.height),x=(img.width-size)/2,y=(img.height-size)/2;ctx.drawImage(img,x,y,size,size,0,0,200,200);const dataUrl=canvas.toDataURL('image/jpeg',.8),me=getSession().user;await db.ref('users/'+me.id).update({avatar:dataUrl});toast('Аватар обновлен','ok');renderAccount()};img.src=e.target.result};reader.readAsDataURL(file)};
+window.updateAccount=async(type)=>{const me=getSession().user,updates={};if(type==='fio'){const newFio=document.getElementById('accFio').value.trim();if(!newFio)return toast('Введите ФИО','err');updates.fio=newFio}else if(type==='pass'){const oldP=document.getElementById('oldPass').value,newP=document.getElementById('accPass').value;if(!verifyHash(oldP,me.pass.salt,me.pass.hash))return toast('Неверный старый пароль','err');if(newP.length<6)return toast('Новый пароль должен быть не менее 6 символов','err');updates.pass=makeHash(newP)}else if(type==='pin'){const oldP=document.getElementById('oldPinPass').value,newPin=document.getElementById('accPin').value;if(!verifyHash(oldP,me.pass.salt,me.pass.hash))return toast('Неверный пароль','err');if(!/^\d{5}$/.test(newPin))return toast('PIN-код должен состоять ровно из 5 цифр','err');updates.pin=makeHash(newPin)}await db.ref('users/'+me.id).update(updates);toast('Обновлено!','ok');if(type==='pass'||type==='pin'){document.getElementById('oldPass').value='';document.getElementById('accPass').value='';document.getElementById('oldPinPass').value='';document.getElementById('accPin').value=''}};
+window.requestTerminal=async()=>{const me=getSession().user;if(me.terminalApproved)return;await db.ref('terminal_requests/'+me.id).set({userId:me.id,userName:me.fio,status:'pending',ts:nowISO()});toast('Заявка отправлена администратору','ok');renderAccount()};
+window.unlinkTerminal=()=>{const me=getSession().user,t=TERMINALS[me.id];if(!t)return;showModal('Отвязать терминал',`<p style="font-size:14px;color:var(--text-muted);margin-bottom:14px">Введите номер терминала и пароль от аккаунта для подтверждения.</p><div class="field"><label>Номер терминала</label><input type="text" id="unlinkNum" value="${t.number}"></div><div class="field"><label>Пароль от аккаунта</label><input type="password" id="unlinkPass"></div><button class="btn red block" onclick="confirmUnlinkTerminal()">Отвязать</button>`);setTimeout(()=>{const i=document.getElementById('unlinkPass');if(i)i.focus()},100)};
+window.confirmUnlinkTerminal=async()=>{const me=getSession().user,t=TERMINALS[me.id];const num=document.getElementById('unlinkNum').value.trim(),pass=document.getElementById('unlinkPass').value;if(num!==t.number){toast('Номер терминала не совпадает','err');return}if(!verifyHash(pass,me.pass.salt,me.pass.hash)){toast('Неверный пароль','err');return}await db.ref('terminals/'+me.id).remove();await db.ref('users/'+me.id).update({terminalApproved:false});closeModal();toast('Терминал отвязан','ok');renderAccount()};
+
+async function renderAdminPanel(){
+  const sess=getSession();if(!sess||sess.user.role!=='admin')return;
+  const usersOptions=Object.values(USERS).map(u=>`<option value="${u.id}">${esc(u.fio)} ${u.blocked?'(Заблокирован)':''}</option>`).join('');
+  const pendingReqs=Object.values(REQS||{}).filter(r=>r.status==='pending');
+  const pendingTerms=Object.values(TERMREQS||{}).filter(r=>r.status==='pending');
+  const pendingBlocks=Object.values(BLOCKREQS||{}).filter(r=>r.status==='pending');
+  document.getElementById('app').innerHTML=shell('admin',`<h2 class="page-title">Админ-панель</h2>
+  ${pendingBlocks.length>0?`<div class="card" style="border:2px solid #ffa500"><h3 style="margin-top:0;color:#ffa500">Заявки на блокировку/разблокировку карт</h3><table class="tbl" style="width:100%"><thead><tr><th>Дата</th><th>Кто</th><th>Тип</th><th>Действия</th></tr></thead><tbody>${pendingBlocks.map(r=>`<tr><td>${fmtDateTime(r.ts)}</td><td>${esc(r.userName)}</td><td>${r.type==='block'?'Блокировка':'Разблокировка'}</td><td><button class="btn green small" onclick="approveBlockCard('${r.id}')">Разрешить блокировку</button></td></tr>`).join('')}</tbody></table></div>`:''}
+  ${pendingTerms.length>0?`<div class="card" style="border:2px solid var(--sber-green)"><h3 style="margin-top:0;color:var(--sber-green)">Заявки на оформление терминала</h3><table class="tbl" style="width:100%"><thead><tr><th>Дата</th><th>Кто</th><th>Действия</th></tr></thead><tbody>${pendingTerms.map(r=>`<tr><td>${fmtDateTime(r.ts)}</td><td>${esc(r.userName)}</td><td><button class="btn small" onclick="approveTerminal('${r.userId}')">Разрешить</button> <button class="btn red small" onclick="rejectTerminal('${r.userId}')">Отклонить</button></td></tr>`).join('')}</tbody></table></div>`:''}
+  ${pendingReqs.length>0?`<div class="card" style="border:2px solid var(--sber-green)"><h3 style="margin-top:0;color:var(--sber-green)">Заявки на пополнение</h3><table class="tbl" style="width:100%"><thead><tr><th>Дата</th><th>Кто</th><th>Сумма</th><th>Действия</th></tr></thead><tbody>${pendingReqs.map(r=>`<tr><td>${fmtDateTime(r.ts)}</td><td>${esc(r.userName)}</td><td>${fmtMoney(r.amount)}</td><td><button class="btn small" onclick="handleRequest('${r.id}','approve')">Разрешить</button> <button class="btn red small" onclick="openRejectModal('${r.id}')">Отклонить</button></td></tr>`).join('')}</tbody></table></div>`:''}
+  <div class="card"><h3 style="margin-top:0">Глобальные ограничения</h3><div style="display:flex;flex-direction:column;gap:10px"><label><input type="checkbox" id="cfgLogin" ${CONFIG.loginDisabled?'checked':''}> Запретить ВХОД на сайт</label><label><input type="checkbox" id="cfgTransfers" ${CONFIG.transfersDisabled?'checked':''}> Запретить ПЕРЕВОДЫ</label><label><input type="checkbox" id="cfgDeposits" ${CONFIG.depositsDisabled?'checked':''}> Запретить ПОПОЛНЕНИЯ/СНЯТИЯ</label><label><input type="checkbox" id="cfgLoans" ${CONFIG.loansDisabled?'checked':''}> Запретить ЗАЙМЫ</label><label><input type="checkbox" id="cfgReturns" ${CONFIG.returnsDisabled?'checked':''}> Запретить ВОЗВРАТ ЗАЙМОВ</label></div><button class="btn block" style="margin-top:16px" onclick="saveGlobalConfig()">Сохранить ограничения</button></div>
+  <div class="card"><h3 style="margin-top:0">Рассылка сообщений</h3><div class="field"><label>Кому</label><select id="msgTarget"><option value="all">Всем пользователям</option>${usersOptions}</select></div><div class="field"><label>Текст сообщения</label><input type="text" id="msgText" placeholder="Введите текст..."></div><button class="btn block" onclick="sendGlobalMessage()">Отправить</button></div>
+  <div class="card"><h3 style="margin-top:0">Управление казной</h3><div class="field"><label>Сумма</label><input type="number" id="admTreasAmount" placeholder="Сумма"></div><div class="btn-row"><button class="btn small" onclick="adminActionTreasury('add')">Внести</button><button class="btn neutral small" onclick="adminActionTreasury('remove')">Вынести</button></div></div>
+  <div class="card"><h3 style="margin-top:0">Участник</h3><div class="field"><select id="admTargetUser">${usersOptions}</select></div><div class="field"><label>Сумма</label><input type="number" id="admUserAmount" placeholder="Сумма"></div><div class="btn-row"><button class="btn ghost small" onclick="adminActionUser('personal')">Пополнить личный</button><button class="btn ghost small" onclick="adminActionUser('debt')">Ввести долг</button><button class="btn neutral small" onclick="adminActionUser('cancelDebt')">Аннулировать долг</button></div><div class="btn-row"><button class="btn red small" onclick="adminActionUser('block')">Заблокировать аккаунт</button><button class="btn neutral small" onclick="adminActionUser('unblock')">Разблокировать аккаунт</button></div></div>`);
+  bindShell();startIdle()
+}
+window.saveGlobalConfig=async()=>{const cfg={loginDisabled:document.getElementById('cfgLogin').checked,transfersDisabled:document.getElementById('cfgTransfers').checked,depositsDisabled:document.getElementById('cfgDeposits').checked,loansDisabled:document.getElementById('cfgLoans').checked,returnsDisabled:document.getElementById('cfgReturns').checked};await db.ref('config').update(cfg);toast('Настройки сохранены','ok');renderAdminPanel()};
+window.sendGlobalMessage=async()=>{const target=document.getElementById('msgTarget').value,text=document.getElementById('msgText').value.trim();if(!text)return toast('Введите текст','err');const id=uid();await db.ref('messages/'+id).set({id,target,text,ts:nowISO(),by:getSession().user.fio});toast('Сообщение отправлено','ok');document.getElementById('msgText').value=''};
+window.adminActionTreasury=async(type)=>{const amt=Number(document.getElementById('admTreasAmount').value);if(!amt||amt<=0)return toast('Введите сумму','err');const id=uid(),opType=type==='add'?'contribute':'admin_treasury_out';await db.ref('operations/'+id).set({id,userId:getSession().user.id,userName:'Админ',type:opType,amount:amt,ts:nowISO()});toast('Казна обновлена','ok');renderAdminPanel()};
+window.adminActionUser=async(type)=>{const targetId=document.getElementById('admTargetUser').value,amt=Number(document.getElementById('admUserAmount').value),target=USERS[targetId];if(!target)return;if(type==='personal'){if(!amt||amt<=0)return toast('Введите сумму','err');const id=uid();await db.ref('operations/'+id).set({id,userId:target.id,userName:target.fio,type:'personal_deposit',amount:amt,ts:nowISO(),comment:'От админа'});toast('Личный счёт пополнен','ok')}else if(type==='debt'){if(!amt||amt<=0)return toast('Введите сумму','err');const loanId=uid(),due=new Date();due.setDate(due.getDate()+30);const updates={};updates['loans/'+loanId]={id:loanId,userId:target.id,userName:target.fio,amount:amt,percent:0,takenAt:nowISO(),dueDate:due.toISOString(),status:'active',byAdmin:true};await db.ref().update(updates);toast('Долг введён','ok')}else if(type==='cancelDebt'){const loan=getActiveLoan(target.id);if(!loan)return toast('У пользователя нет активного долга','err');await db.ref('loans/'+loan.id).update({status:'cancelled'});toast('Долг аннулирован','ok')}else if(type==='block'){await db.ref('users/'+target.id).update({blocked:true});toast('Аккаунт заблокирован','ok')}else if(type==='unblock'){await db.ref('users/'+target.id).update({blocked:false});toast('Аккаунт разблокирован','ok')}renderAdminPanel()};
+window.handleRequest=async(reqId,action)=>{const req=REQS[reqId];if(!req)return;if(action==='approve'){const opId=uid();await db.ref('operations/'+opId).set({id:opId,userId:req.userId,userName:req.userName,type:'personal_deposit',amount:req.amount,ts:nowISO(),comment:'Пополнение (одобрено админом)'});await db.ref('requests/'+reqId).remove();toast('Заявка одобрена','ok');renderAdminPanel()}};
+window.openRejectModal=(reqId)=>{showModal('Отклонение заявки',`<div class="field"><label>Причина</label><select id="rejectReason"><option value="Отклонено. Ваших средств нет в кассе отделения.">Отклонено. Ваших средств нет в кассе отделения.</option><option value="Отклонено решением Администратора.">Отклонено решением Администратора.</option><option value="custom">-- Своя причина --</option></select></div><div class="field" id="customReasonBox" style="display:none"><label>Свой текст</label><input type="text" id="customReason"></div><button class="btn red block" onclick="confirmReject('${reqId}')">Отклонить</button>`);document.getElementById('rejectReason').addEventListener('change',e=>{document.getElementById('customReasonBox').style.display=e.target.value==='custom'?'block':'none'})};
+window.confirmReject=async(reqId)=>{const selectVal=document.getElementById('rejectReason').value,customVal=document.getElementById('customReason').value,reason=selectVal==='custom'?(customVal||'Без причины'):selectVal,req=REQS[reqId];await db.ref('requests/'+reqId).remove();await db.ref('messages/'+uid()).set({id:uid(),target:req.userId,text:reason,ts:nowISO(),by:'Администратор'});closeModal();toast('Заявка отклонена','ok');renderAdminPanel()};
+window.approveTerminal=async(userId)=>{const user=USERS[userId];if(!user)return;const number=randomDigits(4),full='0011'+randomDigits(4),updates={};updates['users/'+userId+'/terminalApproved']=true;updates['terminals/'+userId]={number,full,ownerId:userId,created:nowISO()};updates['terminal_requests/'+userId+'/status']='approved';updates['terminal_requests/'+userId+'/resolvedAt']=nowISO();await db.ref().update(updates);await db.ref('messages/'+uid()).set({id:uid(),target:userId,text:'Успешно. Перейдите во вкладку "Терминал" для начала работы',ts:nowISO(),by:'Администратор'});toast('Терминал оформлен','ok');renderAdminPanel()};
+window.rejectTerminal=async(userId)=>{const updates={};updates['terminal_requests/'+userId+'/status']='rejected';updates['terminal_requests/'+userId+'/resolvedAt']=nowISO();await db.ref().update(updates);await db.ref('messages/'+uid()).set({id:uid(),target:userId,text:'Отклонено. Обратитесь к администратору для подробной информации',ts:nowISO(),by:'Администратор'});toast('Заявка отклонена','ok');renderAdminPanel()};
+window.approveBlockCard=async(reqId)=>{const req=BLOCKREQS[reqId];if(!req)return;const card=CARDS[req.cardId];if(!card){toast('Карта не найдена','err');return}if(req.type==='block'){await db.ref('cards/'+req.cardId).update({status:'blocked',blockedAt:nowISO(),blockedUntil:null});await db.ref('messages/'+uid()).set({id:uid(),target:req.userId,text:'Ваша карта заблокирована по вашему запросу.',ts:nowISO(),by:'Администратор'})}else{const newCardId=uid(),newCard={id:newCardId,userId:req.userId,number:randomDigits(10),code:randomDigits(3),pin4:null,pin4ChangedAt:null,status:'active',issuedAt:nowISO()};await db.ref('cards/'+req.cardId).remove();await db.ref('cards/'+newCardId).set(newCard);await db.ref('messages/'+uid()).set({id:uid(),target:req.userId,text:'Карта разблокирована. Выпущена новая карта с новыми реквизитами. Старая карта удалена.',ts:nowISO(),by:'Администратор'})}await db.ref('card_block_requests/'+reqId).update({status:'approved',resolvedAt:nowISO()});toast('Запрос одобрен','ok');renderAdminPanel()};
+
+/* ===== ТЕРМИНАЛ (пункты 2, 5) ===== */
+window._termFlow='home';window._tpClicks=0;window._termAmt='';window._curPayToken=null;window._termHtml5Scanner=null;window._payIdleTimer=null;window._payIdleDeadline=0;window._scanCard=null;window._scanPinAttempts=0;window._scanBuf='';
+
+async function renderTerminal(){
+  const sess=getSession();if(!sess)return;const me=sess.user;
+  if(!me.terminalApproved){navigate('account');return}
+  const t=TERMINALS[me.id];if(!t){navigate('account');return}
+  stopTermScan();stopPayIdle();
+  window._termFlow='home';window._tpClicks=0;window._termAmt='';
+  document.getElementById('app').innerHTML=`<div class="term-fullscreen">
+    <button class="term-close" onclick="termCloseConfirm()">${sizeIco(SI.cross,20)}</button>
+    <div class="tp-badge" id="tpBadge" onclick="tpBadgeClick()">${SI.payMark} Pay</div>
+    <div class="tp-slogan">платите<br><span class="tp-smile">${SI.smile}</span>как вам<br>удобно ${SI.smileBig}</div>
+    <div class="tp-num">Терминал №${t.number}</div>
+  </div>`;
+}
+window.termCloseConfirm=()=>{showModal('Покинуть терминал?',`<p style="font-size:15px;line-height:1.5">Вы точно хотите покинуть страницу терминала? Текущая операция будет отменена.</p><div class="btn-row"><button class="btn ghost block" onclick="closeModal()">Нет</button><button class="btn red block" onclick="closeModal();cancelCurrentPay();navigate('index')">Да</button></div>`)};
+window.tpBadgeClick=()=>{window._tpClicks++;if(window._tpClicks>=7){window._tpClicks=0;const me=getSession().user;showModal('Разблокировка терминала',`<p style="font-size:14px;color:var(--text-muted);margin-bottom:14px">Введите пароль вашего аккаунта.</p><div class="field"><label>Пароль</label><input type="password" id="termPassInput"></div><button class="btn block" onclick="termUnlock()">Разблокировать</button>`);setTimeout(()=>{const i=document.getElementById('termPassInput');if(i)i.focus()},100)}};
+window.termUnlock=async()=>{const me=getSession().user,pass=document.getElementById('termPassInput').value;if(!verifyHash(pass,me.pass.salt,me.pass.hash)){toast('Неверный пароль','err');return}closeModal();renderTerminalAmount()};
+async function renderTerminalAmount(){
+  const me=getSession().user,t=TERMINALS[me.id];
+  window._termFlow='amount';window._termAmt='';stopPayIdle();
+  document.getElementById('app').innerHTML=`<div class="term-fullscreen">
+    <button class="term-close" onclick="termCloseConfirm()">${sizeIco(SI.cross,20)}</button>
+    <div class="term-head"><span style="width:22px;height:22px;display:inline-flex">${SI.menu}</span><span>оплата</span></div>
+    <div class="term-sum-label">введите сумму</div>
+    <div class="term-sum"><span id="termAmtDisp">0</span> <span class="term-rub">₽</span></div>
+    <div class="term-underline"></div>
+    <div class="term-pad">
+      <button class="term-key" onclick="termKey('1')">1</button><button class="term-key" onclick="termKey('2')">2</button><button class="term-key" onclick="termKey('3')">3</button>
+      <button class="term-key" onclick="termKey('4')">4</button><button class="term-key" onclick="termKey('5')">5</button><button class="term-key" onclick="termKey('6')">6</button>
+      <button class="term-key" onclick="termKey('7')">7</button><button class="term-key" onclick="termKey('8')">8</button><button class="term-key" onclick="termKey('9')">9</button>
+      <button class="term-key term-key-x" onclick="termKey('x')">✕</button><button class="term-key" onclick="termKey('0')">0</button><button class="term-key" onclick="termKey(',')">,</button>
+    </div>
+    <button class="term-go" onclick="termGoPay()">перейти к оплате</button>
+  </div>`;
+}
+window.termKey=(k)=>{if(k==='x'){window._termAmt=''}else if(k===','){if(!window._termAmt.includes(','))window._termAmt+=','}else{if(window._termAmt.includes(',')&&window._termAmt.split(',')[1].length>=2)return;window._termAmt+=k}const disp=document.getElementById('termAmtDisp');if(disp)disp.textContent=window._termAmt===''?'0':Number(window._termAmt.replace(',','.')).toLocaleString('ru-RU')};
+window.termGoPay=async()=>{const amt=parseFloat(window._termAmt.replace(',','.'));if(!amt||amt<=0){toast('Введите сумму','err');return}const me=getSession().user,t=TERMINALS[me.id];const token=uid();await db.ref('payments/'+token).set({token,terminalId:me.id,terminalNumber:t.number,terminalFull:t.full,ownerId:me.id,ownerName:me.fio,amount:amt,status:'pending',createdAt:nowISO()});renderTerminalPayment(token,amt)};
+
+async function renderTerminalPayment(token,amount){
+  window._termFlow='pay';window._curPayToken=token;
+  const me=getSession().user,t=TERMINALS[me.id];
+  const payUrl=`${location.origin}${location.pathname}#/pay/${token}`;
+  document.getElementById('app').innerHTML=`<div class="term-fullscreen">
+    <button class="term-close" onclick="termCloseConfirm()">${sizeIco(SI.cross,20)}</button>
+    <div class="pay-top"><div class="pay-glow"></div><div class="pay-card-ico">${SI.cardChip}</div><div class="pay-label">К оплате</div><div class="pay-amount">${fmtMoney(amount)}</div></div>
+    <div class="pay-opts" id="payOpts">
+      <div class="tp-opt" onclick="termManualForm()"><div><div class="tp-opt-title">Ввести данные<br>вручную</div><div class="tp-opt-arrow">${sizeIco(SI.arrow,14)}</div></div><div class="tp-opt-visual"><span></span><span></span></div></div>
+      <div class="tp-opt" style="cursor:default"><div><div class="tp-opt-title">оплатить<br>по QR</div><div class="tp-pay-badge">${sizeIco(SI.check,14)} Pay</div></div><div id="qrBox"></div></div>
+    </div>
+    <div class="term-idle" id="termIdle"></div>
+  </div>`;
+  new QRCode(document.getElementById('qrBox'),{text:payUrl,width:134,height:134,colorDark:'#04130e',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  startPayIdle(token,'term');
+}
+
+/* Таймер бездействия 10 мин (пункт 5) */
+function startPayIdle(token,where){
+  stopPayIdle();
+  window._payIdleDeadline=Date.now()+PAY_IDLE_MS;
+  const tick=()=>{
+    const left=window._payIdleDeadline-Date.now();
+    const el=document.getElementById('termIdle')||document.getElementById('ppIdle');
+    if(!el){if(left<=0)cancelPayment(token);return}
+    if(left<=0){el.innerHTML=`${sizeIco(SI.clock,15)} Время вышло`;cancelPayment(token);return}
+    const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);
+    el.innerHTML=`${sizeIco(SI.clock,15)} Автоотмена через ${m}:${String(s).padStart(2,'0')}`;
+    el.classList.toggle('low',left<60000);
+  };
+  tick();
+  window._payIdleTimer=setInterval(tick,1000);
+}
+function stopPayIdle(){if(window._payIdleTimer){clearInterval(window._payIdleTimer);window._payIdleTimer=null}}
+async function cancelPayment(token){
+  stopPayIdle();stopTermScan();
+  const p=PAYMENTS[token];
+  if(!p||p.status!=='pending')return;
+  await db.ref('payments/'+token+'/status').set('cancelled');
+  await db.ref('payments/'+token+'/cancelledAt').set(nowISO());
+}
+window.cancelCurrentPay=async()=>{if(window._curPayToken)await cancelPayment(window._curPayToken)};
+
+/* Слушатели статуса платежа (синхронизация терминал <-> устройство) */
+window._payWatch={};
+function syncPayListeners(){
+  const cur=window._curPayToken;
+  if(cur&&PAYMENTS[cur]){
+    const p=PAYMENTS[cur];
+    if(p.status==='paid'&&!window._payWatch[cur+'_done']){window._payWatch[cur+'_done']=1;stopPayIdle();stopTermScan();termResult('ok',p.amount)}
+    if(p.status==='cancelled'&&!window._payWatch[cur+'_done']){window._payWatch[cur+'_done']=1;stopPayIdle();stopTermScan();termResult('cancel',p.amount)}
+  }
+}
+
+window.termManualForm=()=>{document.getElementById('payOpts').innerHTML=`<div class="tp-opt scan-wrap">
+  <div class="tp-opt-title" style="margin-bottom:14px">Данные карты покупателя</div>
+  <div class="field"><label style="color:rgba(255,255,255,.6)">Номер карты (10 цифр)</label><input type="text" id="mCard" inputmode="numeric" maxlength="13" placeholder="1234 5678 90" style="background:rgba(255,255,255,.1);color:#fff"></div>
+  <div class="field"><label style="color:rgba(255,255,255,.6)">Код (3 цифры)</label><input type="password" id="mCode" inputmode="numeric" maxlength="3" placeholder="098" style="background:rgba(255,255,255,.1);color:#fff;max-width:120px"></div>
+  <button class="btn block" onclick="termManualPay()">Оплатить</button>
+  <button class="btn ghost block" style="margin-top:10px;color:#fff;background:rgba(255,255,255,.12)" onclick="renderTerminalPayment(window._curPayToken,PAYMENTS[window._curPayToken]?.amount||0)">Назад</button>
+</div>`;document.getElementById('mCard').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,10).replace(/(.{4})/g,'$1 ').trim()})};
+window.termManualPay=async()=>{
+  const num=document.getElementById('mCard').value.replace(/\s/g,''),code=document.getElementById('mCode').value;
+  if(num.length!==10){toast('Номер карты должен быть 10 цифр','err');return}
+  if(code.length!==3){toast('Код должен быть 3 цифры','err');return}
+  const card=Object.values(CARDS).find(c=>c.number===num&&c.code===code);
+  if(!card||card.status!=='active'){toast('Такой карты не существует или заблокирована. Попробуйте другую или обратитесь к администратору.','err');return}
+  const p=PAYMENTS[window._curPayToken];if(!p||p.status!=='pending'){toast('Платёж уже обработан','err');return}
+  const owner=USERS[card.userId];if(!owner){toast('Владелец карты не найден','err');return}
+  if(getPersonalBalance(card.userId)<p.amount){toast('Недостаточно средств на карте покупателя','err');return}
+  await processTerminalPayment(p,card.userId,owner.fio,'manual');
+  termResult('ok',p.amount);
+};
+window.termScanCard=async()=>{};
+/* Скан QR карты на терминале (пункт 5: 3 попытки -> блок 24ч) */
+window.termScanByQr=async()=>{
+  document.getElementById('payOpts').innerHTML=`<div class="tp-opt scan-wrap">
+    <div class="tp-opt-title" style="margin-bottom:14px">Наведите камеру на QR-код карты</div>
+    <div id="qrScanner"></div>
+    <button class="btn ghost block" style="margin-top:10px;color:#fff;background:rgba(255,255,255,.12)" onclick="stopTermScan();renderTerminalPayment(window._curPayToken,PAYMENTS[window._curPayToken]?.amount||0)">Отмена</button>
+  </div>`;
+  try{
+    const scanner=new Html5Qrcode('qrScanner');window._termHtml5Scanner=scanner;
+    await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240}},async(text)=>{
+      await stopTermScan();
+      const m=(text||'').trim().match(/^UPF:(\d{10})$/i);
+      if(!m){toast('Не тот QR. Я принимаю только QR-коды от УПФ.','err');renderTerminalPayment(window._curPayToken,PAYMENTS[window._curPayToken]?.amount||0);return}
+      const card=Object.values(CARDS).find(c=>c.number===m[1]);
+      if(!card||card.status!=='active'){toast('Такой карты не существует или заблокирована. Попробуйте другую или обратитесь к администратору.','err');renderTerminalPayment(window._curPayToken,PAYMENTS[window._curPayToken]?.amount||0);return}
+      requestCardPin4(card);
+    },()=>{});
+  }catch(e){toast('Нет доступа к камере','err');renderTerminalPayment(window._curPayToken,PAYMENTS[window._curPayToken]?.amount||0)}
+};
+async function stopTermScan(){if(window._termHtml5Scanner){try{await window._termHtml5Scanner.stop()}catch(e){}window._termHtml5Scanner=null}}
+function requestCardPin4(card){
+  window._scanCard=card;window._scanPinAttempts=0;window._scanBuf='';
+  document.getElementById('payOpts').innerHTML=`<div class="tp-opt scan-wrap">
+    <div class="tp-opt-title" style="margin-bottom:6px">Введите PIN-код карты</div>
+    <div style="font-size:12px;opacity:.6;margin-bottom:14px">Попыток осталось: <span id="scanLeft">3</span></div>
+    <div class="pin-dots" id="scanDots" style="margin-bottom:20px"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="pin-pad" style="max-width:300px;margin:0 auto">
+      <button onclick="scanKey('1')">1</button><button onclick="scanKey('2')">2</button><button onclick="scanKey('3')">3</button>
+      <button onclick="scanKey('4')">4</button><button onclick="scanKey('5')">5</button><button onclick="scanKey('6')">6</button>
+      <button onclick="scanKey('7')">7</button><button onclick="scanKey('8')">8</button><button onclick="scanKey('9')">9</button>
+      <button onclick="scanKey('del')" style="font-size:18px">⌫</button><button onclick="scanKey('0')">0</button><button onclick="cancelScanPay()" style="font-size:13px">Отмена</button>
+    </div>
+  </div>`;
+  updateScanDots();
+}
+window.scanKey=(k)=>{if(k==='del'){window._scanBuf=window._scanBuf.slice(0,-1);updateScanDots();return}if(window._scanBuf.length>=4)return;window._scanBuf+=k;updateScanDots();if(window._scanBuf.length===4)verifyScanPin()};
+function updateScanDots(){document.querySelectorAll('#scanDots .dot').forEach((d,i)=>d.classList.toggle('filled',i<window._scanBuf.length))}
+async function verifyScanPin(){
+  const card=window._scanCard,p=PAYMENTS[window._curPayToken];if(!card||!p)return;
+  if(!card.pin4){toast('PIN карты не установлен','err');renderTerminalPayment(window._curPayToken,p.amount);return}
+  if(!verifyHash(window._scanBuf,card.pin4.salt,card.pin4.hash)){
+    window._scanPinAttempts++;
+    const leftEl=document.getElementById('scanLeft');if(leftEl)leftEl.textContent=String(3-window._scanPinAttempts);
+    document.getElementById('scanDots').classList.add('shake');setTimeout(()=>document.getElementById('scanDots')&&document.getElementById('scanDots').classList.remove('shake'),400);
+    window._scanBuf='';updateScanDots();
+    if(window._scanPinAttempts>=3){
+      const until=new Date(Date.now()+24*60*60*1000).toISOString();
+      await db.ref('cards/'+card.id).update({status:'blocked',blockedUntil:until,blockReason:'3 неверных попытки PIN на терминале'});
+      await cancelPayment(p.token);
+      toast('Карта заблокирована на 24 часа','err');
+      termResult('block',p.amount);
+    }else{toast('Неверный PIN карты','err')}
+    return;
+  }
+  const owner=USERS[card.userId];if(!owner){toast('Владелец карты не найден','err');return}
+  if(getPersonalBalance(card.userId)<p.amount){toast('Недостаточно средств на карте покупателя','err');renderTerminalPayment(window._curPayToken,p.amount);return}
+  await processTerminalPayment(p,card.userId,owner.fio,'qr');
+  termResult('ok',p.amount);
+}
+window.cancelScanPay=async()=>{await cancelPayment(window._curPayToken);termResult('cancel',PAYMENTS[window._curPayToken]?.amount||0)};
+
+async function processTerminalPayment(p,payerId,payerName,method){
+  const opCredit=uid(),opDebit=uid();
+  const updates={};
+  updates['payments/'+p.token+'/status']='paid';
+  updates['payments/'+p.token+'/paidAt']=nowISO();
+  updates['payments/'+p.token+'/method']=method;
+  updates['payments/'+p.token+'/payerId']=payerId;
+  updates['payments/'+p.token+'/payerName']=payerName;
+  updates['operations/'+opCredit]={id:opCredit,userId:p.ownerId,userName:p.ownerName,type:'terminal_credit',amount:p.amount,ts:nowISO(),comment:'Терминал №'+p.terminalNumber+' · '+payerName};
+  updates['operations/'+opDebit]={id:opDebit,userId:payerId,userName:payerName,type:'terminal_debit',amount:p.amount,ts:nowISO(),comment:'Оплата на терминале №'+p.terminalNumber};
+  await db.ref().update(updates);
+}
+function termResult(kind,amount){
+  stopPayIdle();
+  const ok=`<div class="big-ico ok">${sizeIco(SI.check,44)}</div><div style="font-size:26px;font-weight:800">Оплачено</div><div style="font-size:20px;opacity:.8;margin:8px 0 24px">${fmtMoney(amount)}</div>`;
+  const cancel=`<div class="big-ico warn">${sizeIco(SI.cross,44)}</div><div style="font-size:26px;font-weight:800">Оплата отменена</div><div style="font-size:15px;opacity:.7;margin:8px 0 24px">Операция завершена</div>`;
+  const block=`<div class="big-ico err">${sizeIco(SI.lock,44)}</div><div style="font-size:24px;font-weight:800">Карта заблокирована</div><div style="font-size:15px;opacity:.7;margin:8px 0 24px">3 неверных PIN. Блокировка на 24 часа.</div>`;
+  document.getElementById('app').innerHTML=`<div class="term-fullscreen"><button class="term-close" onclick="termCloseConfirm()">${sizeIco(SI.cross,20)}</button><div class="term-result">${kind==='ok'?ok:kind==='block'?block:cancel}<button class="term-go" style="margin:0 auto" onclick="renderTerminal()">Готово</button></div></div>`;
+}
+
+/* ===== СКРЫТАЯ СТРАНИЦА ОПЛАТЫ (пункты 2, 4, 5) ===== */
+window._ppPin='';
+async function renderPayPage(params){
+  const token=params.get('token');const app=document.getElementById('app');window._ppPin='';
+  const p=PAYMENTS[token];
+  if(!p){app.innerHTML=`<div class="paypage"><div class="pp-brand">${sizeIco(SI.warn,22)} УПФ Pay</div><p style="opacity:.8;text-align:center">QR-код недействителен или устарел.</p></div>`;return}
+  if(p.status==='paid'){app.innerHTML=`<div class="paypage"><div class="pp-brand">УПФ Pay</div><div style="width:80px;height:80px;border-radius:50%;background:#21A038;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:16px">${sizeIco(SI.check,38)}</div><div style="font-size:24px;font-weight:800">Оплачено</div><div style="opacity:.8;margin-top:8px">${fmtMoney(p.amount)} · ${esc(p.ownerName)}</div></div>`;return}
+  if(p.status==='cancelled'){app.innerHTML=`<div class="paypage"><div class="pp-brand">УПФ Pay</div><div style="width:80px;height:80px;border-radius:50%;background:#e0a53c;display:flex;align-items:center;justify-content:center;color:#04130e;margin-bottom:16px">${sizeIco(SI.cross,38)}</div><div style="font-size:24px;font-weight:800">Оплата отменена</div><div style="opacity:.8;margin-top:8px">Операция завершена</div></div>`;return}
+  app.innerHTML=`<div class="paypage">
+    <div class="pp-brand">УПФ Pay · Терминал №${p.terminalNumber}</div>
+    <div class="pp-amt">${fmtMoney(p.amount)}</div>
+    <div class="pp-note">Введите ваш 5-значный код для подтверждения</div>
+    <div class="pin-dots" id="ppDots" style="margin-bottom:20px"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    <div class="pin-pad" style="max-width:300px;margin:0 auto">
+      <button onclick="ppKey('1')">1</button><button onclick="ppKey('2')">2</button><button onclick="ppKey('3')">3</button>
+      <button onclick="ppKey('4')">4</button><button onclick="ppKey('5')">5</button><button onclick="ppKey('6')">6</button>
+      <button onclick="ppKey('7')">7</button><button onclick="ppKey('8')">8</button><button onclick="ppKey('9')">9</button>
+      <button onclick="ppKey('del')" style="font-size:18px">⌫</button><button onclick="ppKey('0')">0</button><button onclick="ppCancel('${token}')" style="font-size:13px">Отмена</button>
+    </div>
+    <div class="term-idle" id="ppIdle" style="position:absolute;bottom:0;left:0;right:0"></div>
+  </div>`;
+  startPayIdle(token,'pp');
+}
+window.ppKey=async(k)=>{if(k==='del'){window._ppPin=window._ppPin.slice(0,-1);ppDots();return}if(window._ppPin.length>=5)return;window._ppPin+=k;ppDots();if(window._ppPin.length===5)await ppConfirm()};
+function ppDots(){document.querySelectorAll('#ppDots .dot').forEach((d,i)=>d.classList.toggle('filled',i<window._ppPin.length))}
+window.ppCancel=async(token)=>{await cancelPayment(token);renderPayPage(new URLSearchParams('token='+token))};
+async function ppConfirm(){
+  const token=location.hash.split('/')[2]||window._curPayToken;const p=PAYMENTS[token];if(!p)return;
+  const pin=window._ppPin;const user=Object.values(USERS).find(u=>u.pin&&verifyHash(pin,u.pin.salt,u.pin.hash));
+  if(!user){window._ppPin='';ppDots();toast('Код не найден','err');return}
+  const card=getUserCard(user.id);
+  if(!card){ppShowNote('На вашем аккаунте нет карты.<br>Попросите покупателя ввести данные вручную на терминале.');return}
+  if(card.status!=='active'){ppShowNote('Ваша карта заблокирована или ожидает рассмотрения.');return}
+  const bal=getPersonalBalance(user.id);
+  if(bal<p.amount){document.querySelector('.paypage').innerHTML=`<div class="pp-brand">УПФ Pay</div><div class="pp-amt">${fmtMoney(p.amount)}</div><div style="color:#ff6b6b;font-size:16px;margin-bottom:20px;display:flex;align-items:center;gap:6px">${sizeIco(SI.cross,16)} Недостаточно средств на личном счёте</div><button class="btn ghost block" style="max-width:300px;color:#fff;background:rgba(255,255,255,.12)" onclick="ppCancel('${token}')">Отмена</button>`;return}
+  document.querySelector('.paypage').innerHTML=`<div class="pp-brand">УПФ Pay</div><div class="pp-amt">${fmtMoney(p.amount)}</div>
+    <div class="pp-card-info"><div style="font-size:12px;opacity:.6;margin-bottom:6px">Данные карты загружены</div><div class="num">${card.number.replace(/(.{4})/g,'$1 ').trim()}</div><div style="font-size:13px;opacity:.7;margin-top:6px">Код: <b>${card.code}</b> · ${esc(user.fio)}</div><div style="font-size:13px;opacity:.7;margin-top:4px">Баланс: <b>${fmtMoney(bal)}</b></div></div>
+    <button class="btn block" style="max-width:300px" onclick="ppPay('${token}','${user.id}')">Подтвердить оплату</button>
+    <button class="btn ghost block" style="max-width:300px;margin-top:10px;color:#fff;background:rgba(255,255,255,.12)" onclick="ppCancel('${token}')">Отмена</button>
+    <div class="term-idle" id="ppIdle" style="position:absolute;bottom:0;left:0;right:0"></div>`;
+  startPayIdle(token,'pp');
+}
+function ppShowNote(html){document.querySelector('.paypage').innerHTML=`<div class="pp-brand">УПФ Pay</div><p style="opacity:.8;text-align:center">${html}</p><button class="btn ghost block" style="max-width:300px;margin-top:16px;color:#fff;background:rgba(255,255,255,.12)" onclick="ppCancel(location.hash.split('/')[2])">Отмена</button>`}
+window.ppPay=async(token,userId)=>{const p=PAYMENTS[token];if(!p||p.status!=='pending'){toast('Платёж уже обработан','err');return}const user=USERS[userId];await processTerminalPayment(p,userId,user.fio,'qr');stopPayIdle();document.querySelector('.paypage').innerHTML=`<div class="pp-brand">УПФ Pay</div><div style="width:80px;height:80px;border-radius:50%;background:#21A038;display:flex;align-items:center;justify-content:center;color:#fff;margin-bottom:16px">${sizeIco(SI.check,38)}</div><div style="font-size:24px;font-weight:800">Оплачено</div><div style="opacity:.8;margin-top:8px">${fmtMoney(p.amount)} · ${esc(p.ownerName)}</div>`};
+
+/* ===== ОТЧЁТЫ (пункт 4: SVG вместо 🔒✅🪙) ===== */
+const NOTE_DENOMS=[5000,2000,1000,500,200,100];
+const NOTE_COLORS={5000:'#7b2d8b',2000:'#2b5fa8',1000:'#1f8a70',500:'#6d4fa1',200:'#5b7f95',100:'#a1662f'};
+function noteSVG(d){return`<svg width="64" height="32" viewBox="0 0 64 32"><rect x="1" y="1" width="62" height="30" rx="5" fill="${NOTE_COLORS[d]}" stroke="rgba(255,255,255,.3)"/><text x="32" y="21" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Inter,sans-serif">${d}</text></svg>`}
+function reportKey(d){return'report_'+d.getFullYear()+'_'+String(d.getMonth()+1).padStart(2,'0')}
+function reportPeriod(d){return{start:new Date(d.getFullYear(),d.getMonth()-1,10),end:new Date(d.getFullYear(),d.getMonth(),9,23,59,59)}}
+function reportOps(period){return Object.values(OPS).filter(op=>{const t=new Date(op.ts);return t>=period.start&&t<=period.end}).sort((a,b)=>new Date(a.ts)-new Date(b.ts))}
+window._repCounts={};
+async function renderReports(){const sess=getSession();if(!sess||sess.user.role!=='admin'){navigate('index');return}const me=sess.user,now=new Date(),key=reportKey(now),existing=REPORTS[key];if(now.getDate()!==9){const next=new Date(now.getFullYear(),now.getMonth()+(now.getDate()<9?0:1),9);document.getElementById('app').innerHTML=shell('reports',`<h2 class="page-title">Отчёты</h2><div class="card rep-lock"><div class="lock-ico">${sizeIco(SI.lock,44)}</div><h3>Отчёт доступен только 9-го числа</h3><p style="color:var(--text-muted)">Следующий отчёт: ${fmtDate(next.toISOString())}. Период: с 10-го по 9-е число.</p></div>`);bindShell();startIdle();return}if(existing){document.getElementById('app').innerHTML=shell('reports',`<h2 class="page-title">Отчёт за период</h2><div class="card"><span class="badge green">${sizeIco(SI.check,13)} Отчёт сдан ${fmtDateTime(existing.filledAt)}</span><div class="rep-total">Итого: ${fmtMoney(existing.total)}</div>${NOTE_DENOMS.map(d=>`<div class="note-row">${noteSVG(d)}<div class="note-info"><div class="note-name">Купюра ${d} ₽</div><div class="note-sub">${existing.counts[d]||0} шт · ${fmtMoney((existing.counts[d]||0)*d)}</div></div></div>`).join('')}<div class="note-row" style="border-bottom:none"><span style="color:var(--text-muted)">${sizeIco(SI.coin,24)}</span><div class="note-info"><div class="note-name">Мелочь</div><div class="note-sub">${fmtMoney(existing.smallChange||0)}</div></div></div></div><h3 class="section-title">Операции за период (${existing.opsCount} шт)</h3><div class="table-wrap"><table class="tbl"><thead><tr><th>Дата</th><th>Участник</th><th>Операция</th><th>Сумма</th></tr></thead><tbody>${(existing.ops||[]).map(op=>`<tr><td>${fmtDateTime(op.ts)}</td><td>${esc(op.userName)}</td><td>${opTypeLabel(op.type)}</td><td>${fmtMoney(op.amount)}</td></tr>`).join('')||'<tr><td colspan="4">Нет операций</td></tr>'}</tbody></table></div>`);bindShell();startIdle();return}const period=reportPeriod(now),ops=reportOps(period);window._repCounts={};NOTE_DENOMS.forEach(d=>window._repCounts[d]=0);document.getElementById('app').innerHTML=shell('reports',`<h2 class="page-title">Ежемесячный отчёт</h2><div class="card"><p style="color:var(--text-muted);margin-top:0">Период: ${fmtDate(period.start.toISOString())} — ${fmtDate(period.end.toISOString())}. Сдаётся до 21:00 9-го числа.</p><div class="rep-total">Итого: <span id="repTotal">0 ₽</span></div>${NOTE_DENOMS.map(d=>`<div class="note-row">${noteSVG(d)}<div class="note-info"><div class="note-name">Купюра ${d} ₽</div><div class="note-sub" id="sub_${d}">0 ₽</div></div><div class="stepper"><button onclick="repStep(${d},-1)">−</button><span id="cnt_${d}">0</span><button onclick="repStep(${d},1)">+</button></div></div>`).join('')}<div class="note-row" style="border-bottom:none"><span style="color:var(--text-muted)">${sizeIco(SI.coin,24)}</span><div class="note-info"><div class="note-name">Сумма мелочи</div></div><input type="number" id="repSmall" value="0" min="0" style="width:120px;padding:10px;border-radius:10px;border:none;background:var(--input-bg);font-size:16px;color:var(--text-main)" oninput="repUpdateTotal()"></div><button class="btn block" style="margin-top:16px" onclick="submitReport()">Сдать отчёт</button></div><h3 class="section-title">Операции за период (${ops.length} шт)</h3><div class="table-wrap"><table class="tbl"><thead><tr><th>Дата</th><th>Участник</th><th>Операция</th><th>Сумма</th></tr></thead><tbody>${ops.map(op=>`<tr><td>${fmtDateTime(op.ts)}</td><td>${esc(op.userName)}</td><td>${opTypeLabel(op.type)}</td><td>${fmtMoney(op.amount)}</td></tr>`).join('')||'<tr><td colspan="4">Нет операций</td></tr>'}</tbody></table></div>`);bindShell();startIdle();window._repOps=ops}
+window.repStep=(d,dir)=>{window._repCounts[d]=Math.max(0,(window._repCounts[d]||0)+dir);document.getElementById('cnt_'+d).textContent=window._repCounts[d];document.getElementById('sub_'+d).textContent=fmtMoney(window._repCounts[d]*d);repUpdateTotal()};
+window.repUpdateTotal=()=>{let sum=0;NOTE_DENOMS.forEach(d=>sum+=(window._repCounts[d]||0)*d);sum+=Number(document.getElementById('repSmall')?.value)||0;document.getElementById('repTotal').textContent=fmtMoney(sum)};
+window.submitReport=async()=>{const me=getSession().user,period=reportPeriod(new Date());let total=0;NOTE_DENOMS.forEach(d=>total+=(window._repCounts[d]||0)*d);const smallChange=Number(document.getElementById('repSmall').value)||0;total+=smallChange;const key=reportKey(new Date());await db.ref('reports/'+key).set({key,periodStart:period.start.toISOString(),periodEnd:period.end.toISOString(),counts:{...window._repCounts},smallChange,total,opsCount:(window._repOps||[]).length,ops:window._repOps||[],filledAt:nowISO(),by:me.fio});toast('Отчёт сдан!','ok');renderReports()};
+function checkReportGates(){const sess=getSession();if(!sess||sess.user.role!=='admin')return;const now=new Date(),key=reportKey(now),filled=!!REPORTS[key];if(now.getDate()===7&&!filled){const flag='rep_remind_'+key;if(!localStorage.getItem(flag)){localStorage.setItem(flag,'1');toast('Напоминание: 9-го числа нужно сдать отчёт по кассе','ok')}}if(now.getDate()===9&&!filled){if(now.getHours()>=21){showForcedReport()}else{const flag='rep_day9_'+key;if(!localStorage.getItem(flag)){localStorage.setItem(flag,'1');toast('Сегодня 9-е число — сдайте отчёт до 21:00!','ok')}}}if(filled){const f=document.getElementById('forcedReport');if(f)f.remove()}}
+function showForcedReport(){if(document.getElementById('forcedReport'))return;const d=document.createElement('div');d.id='forcedReport';d.className='forced-wrap';d.innerHTML=`<div class="forced-box"><h2>ЗАПОЛНИТЕ ОТЧЁТ!</h2><p>Сегодня 9-е число, время 21:00, а отчёт по кассе ещё не сдан. По регламенту УПФ отчёт обязателен — без него работа с системой приостановлена.</p><button class="btn block" onclick="document.getElementById('forcedReport').remove();navigate('reports')">Перейти в окно отчёта</button></div>`;document.body.appendChild(d)}
+setInterval(checkReportGates,60000);
+
+initFirebaseSync();
+if(!location.hash)location.replace('#/login');
+window.addEventListener('DOMContentLoaded',route);
+route();
+</script>
+<script>if('serviceWorker'in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(reg=>console.log('SW зарегистрирован')).catch(err=>console.log('Ошибка SW:',err))})}</script>
+</body>
+</html>
