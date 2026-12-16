@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flype</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(180deg, #e8f4ff 0%, #b8dff5 50%, #89c4e8 100%);
+    position: relative;
+  }
+
+  /* Облачка на фоне */
+  .cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 100px;
+    animation: float 20s infinite ease-in-out;
+    filter: blur(1px);
+  }
+  .cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 100px;
+  }
+  .cloud1 { width: 120px; height: 40px; top: 10%; left: -150px; animation-duration: 25s; }
+  .cloud1::before { width: 60px; height: 60px; top: -30px; left: 20px; }
+  .cloud1::after { width: 80px; height: 50px; top: -20px; left: 50px; }
+  
+  .cloud2 { width: 150px; height: 50px; top: 30%; left: -200px; animation-duration: 30s; animation-delay: 5s; }
+  .cloud2::before { width: 70px; height: 70px; top: -35px; left: 30px; }
+  .cloud2::after { width: 90px; height: 60px; top: -25px; left: 60px; }
+  
+  .cloud3 { width: 100px; height: 35px; top: 60%; left: -120px; animation-duration: 22s; animation-delay: 10s; }
+  .cloud3::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+  .cloud3::after { width: 65px; height: 45px; top: -18px; left: 40px; }
+
+  @keyframes float {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(calc(100vw + 300px)); }
+  }
+
+  /* Основной контейнер */
+  .app {
+    display: flex;
+    height: 100vh;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Левая панель */
+  .sidebar {
+    width: 320px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-right: 1px solid rgba(255, 255, 255, 0.5);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 2px 0 20px rgba(0, 0, 0, 0.05);
+  }
+
+  .profile-header {
+    background: linear-gradient(135deg, #00a8e8 0%, #0077b6 100%);
+    padding: 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 20px;
+    color: white;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  }
+
+  .profile-info h3 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .profile-info .status {
+    font-size: 12px;
+    opacity: 0.9;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    background: #4ade80;
+    border-radius: 50%;
+  }
+
+  .search-box {
+    padding: 15px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 10px 15px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  .search-input:focus {
+    border-color: #00a8e8;
+    box-shadow: 0 0 0 3px rgba(0, 168, 232, 0.1);
+  }
+
+  .tabs {
+    display: flex;
+    padding: 0 15px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .tab {
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b7280;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s;
+  }
+
+  .tab.active {
+    color: #00a8e8;
+    border-bottom-color: #00a8e8;
+  }
+
+  .actions {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .action-btn {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: white;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.3s;
+  }
+
+  .action-btn:hover {
+    background: #f3f4f6;
+    border-color: #00a8e8;
+  }
+
+  .contacts {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .section-title {
+    padding: 10px 15px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9ca3af;
+    text-transform: uppercase;
+  }
+
+  .contact {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .contact:hover {
+    background: rgba(0, 168, 232, 0.05);
+  }
+
+  .contact.active {
+    background: rgba(0, 168, 232, 0.1);
+    border-left: 3px solid #00a8e8;
+  }
+
+  .contact-info {
+    flex: 1;
+  }
+
+  .contact-name {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 2px;
+  }
+
+  .contact-preview {
+    font-size: 12px;
+    color: #6b7280;
+  }
+
+  .contact-time {
+    font-size: 11px;
+    color: #9ca3af;
+  }
+
+  /* Центральная область */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(5px);
+  }
+
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    animation: fadeIn 1s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .logo {
+    font-size: 48px;
+    font-weight: 300;
+    color: #00a8e8;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+  }
+
+  .logo-sup {
+    font-size: 20px;
+    vertical-align: super;
+  }
+
+  .empty-text {
+    font-size: 16px;
+    opacity: 0.8;
+  }
+
+  /* Уведомление приветствия */
+  .greeting-toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    padding: 16px 24px;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    border-left: 4px solid #00a8e8;
+    z-index: 1000;
+    animation: slideIn 0.5s ease-out, fadeOut 0.5s ease-in 4.5s forwards;
+    max-width: 300px;
+  }
+
+  @keyframes slideIn {
+    from {
+      transform: translateX(400px);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes fadeOut {
+    to {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+  }
+
+  .greeting-title {
+    font-weight: 700;
+    font-size: 16px;
+    color: #1f2937;
+    margin-bottom: 4px;
+  }
+
+  .greeting-text {
+    font-size: 14px;
+    color: #6b7280;
+  }
+
+  /* Модальное окно входа */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .modal {
+    background: white;
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 400px;
+    width: 90%;
+    animation: scaleIn 0.4s ease-out;
+  }
+
+  @keyframes scaleIn {
+    from {
+      transform: scale(0.8);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  .modal h2 {
+    font-size: 24px;
+    margin-bottom: 8px;
+    color: #1f2937;
+  }
+
+  .modal p {
+    color: #6b7280;
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.3s;
+  }
+
+  .form-group input:focus {
+    border-color: #00a8e8;
+    box-shadow: 0 0 0 3px rgba(0, 168, 232, 0.1);
+  }
+
+  .btn-primary {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #00a8e8 0%, #0077b6 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 168, 232, 0.4);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<!-- Облачка -->
+<div class="cloud cloud1"></div>
+<div class="cloud cloud2"></div>
+<div class="cloud cloud3"></div>
+
+<!-- Модальное окно входа -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <h2>Добро пожаловать в Flype</h2>
+    <p>Введите ваше имя, чтобы начать</p>
+    <div class="form-group">
+      <label>Имя</label>
+      <input type="text" id="firstName" placeholder="Даниил">
+    </div>
+    <div class="form-group">
+      <label>Фамилия</label>
+      <input type="text" id="lastName" placeholder="Коровин">
+    </div>
+    <button class="btn-primary" onclick="login()">Войти</button>
+  </div>
+</div>
+
+<!-- Уведомление приветствия -->
+<div class="greeting-toast hidden" id="greetingToast">
+  <div class="greeting-title">Flype</div>
+  <div class="greeting-text" id="greetingText"></div>
+</div>
+
+<!-- Основное приложение -->
+<div class="app">
+  <!-- Левая панель -->
+  <div class="sidebar">
+    <div class="profile-header">
+      <div class="avatar" id="userAvatar">Д</div>
+      <div class="profile-info">
+        <h3 id="userName">Даниил Коровин</h3>
+        <div class="status">
+          <span class="status-dot"></span>
+          В сети
+        </div>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <input type="text" class="search-input" placeholder="Поиск">
+    </div>
+
+    <div class="tabs">
+      <div class="tab active">ЧАТЫ</div>
+      <div class="tab">СТАТУСЫ</div>
+    </div>
+
+    <div class="actions">
+      <button class="action-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Новый
+      </button>
+      <button class="action-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+        Группа
+      </button>
+    </div>
+
+    <div class="contacts">
+      <div class="section-title">Сегодня</div>
+      <div class="contact">
+        <div class="avatar">Д</div>
+        <div class="contact-info">
+          <div class="contact-name">Друзья</div>
+          <div class="contact-preview">🎤 Голосовое</div>
+        </div>
+        <div class="contact-time">01:47</div>
+      </div>
+
+      <div class="section-title">Раньше</div>
+      <div class="contact">
+        <div class="avatar" style="background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%); font-size: 12px;">Flype</div>
+        <div class="contact-info">
+          <div class="contact-name">Администратор Flype 💙</div>
+          <div class="contact-preview">Я разблокировал пользовате...</div>
+        </div>
+        <div class="contact-time">22:43</div>
+      </div>
+      <div class="contact">
+        <div class="avatar">П</div>
+        <div class="contact-info">
+          <div class="contact-name">Пользователь</div>
+          <div class="contact-preview">Нет сообщений</div>
+        </div>
+      </div>
+      <div class="contact">
+        <div class="avatar">Т</div>
+        <div class="contact-info">
+          <div class="contact-name">Татьяна Растригина</div>
+          <div class="contact-preview">Нет сообщений</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Центральная область -->
+  <div class="main">
+    <div class="empty-state">
+      <div class="logo">Flype<span class="logo-sup">™</span></div>
+      <div class="empty-text">Выберите контакт слева или создайте новый чат</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Проверяем, есть ли сохраненный пользователь
+  window.onload = function() {
+    const savedUser = localStorage.getItem('flype_user');
+    if (savedUser) {
+      const user = JSON.parse(savedUser);
+      showApp(user.firstName, user.lastName, false);
+    }
+  };
+
+  function login() {
+    const firstName = document.getElementById('firstName').value.trim();
+    const lastName = document.getElementById('lastName').value.trim();
+    
+    if (!firstName || !lastName) {
+      alert('Пожалуйста, заполните все поля');
+      return;
+    }
+
+    // Сохраняем в localStorage (потом заменим на Firebase)
+    localStorage.setItem('flype_user', JSON.stringify({ firstName, lastName }));
+    
+    document.getElementById('loginModal').classList.add('hidden');
+    showApp(firstName, lastName, true);
+  }
+
+  function showApp(firstName, lastName, isNew) {
+    // Обновляем UI
+    document.getElementById('userName').textContent = `${firstName} ${lastName}`;
+    document.getElementById('userAvatar').textContent = firstName[0].toUpperCase();
+    
+    // Определяем время суток
+    const hour = new Date().getHours();
+    let greeting;
+    
+    if (isNew) {
+      greeting = `Добро пожаловать в Flype, ${firstName}!`;
+    } else {
+      if (hour >= 5 && hour < 12) {
+        greeting = `Доброе утро, ${firstName}!`;
+      } else if (hour >= 12 && hour < 17) {
+        greeting = `Добрый день, ${firstName}!`;
+      } else if (hour >= 17 && hour < 23) {
+        greeting = `Добрый вечер, ${firstName}!`;
+      } else {
+        greeting = `Доброй ночи, ${firstName}!`;
+      }
+    }
+
+    // Показываем уведомление
+    const toast = document.getElementById('greetingToast');
+    document.getElementById('greetingText').textContent = greeting;
+    toast.classList.remove('hidden');
+
+    // Скрываем через 5 секунд
+    setTimeout(() => {
+      toast.classList.add('hidden');
+    }, 5000);
+  }
+
+  // Обработка Enter в форме
+  document.getElementById('firstName').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') document.getElementById('lastName').focus();
+  });
+  document.getElementById('lastName').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') login();
+  });
+</script>
+
+</body>
+</html>
