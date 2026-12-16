@@ -2,625 +2,1367 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Flype</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Flype Messenger</title>
 <style>
+  :root {
+    --accent: #00AFF0;
+    --accent-hover: #0098D6;
+    --accent-darker: #0078A8;
+    --accent-light: #E5F6FD;
+    --accent-border: #B8E4F5;
+    --accent-shadow: rgba(0,175,240,0.35);
+    --white: #FFFFFF;
+    --bg: #F0F2F5;
+    --chat-bg: #FFFFFF;
+    --border: #D3D9DE;
+    --border-light: #E4E9EC;
+    --text: #1C1C1C;
+    --text-secondary: #6E7B8B;
+    --text-muted: #9AAAB8;
+    --danger: #D93025;
+    --success: #34A853;
+    --online: #7FBA00;
+    --radius: 4px;
+    --radius-lg: 6px;
+  }
+
+  /* ===== ТЕМЫ ===== */
+  body.theme-green { --accent:#25D366; --accent-hover:#1FBA59; --accent-darker:#179D4A; --accent-light:#E8F9EE; --accent-border:#B8E8C8; --accent-shadow:rgba(37,211,102,0.35); }
+  body.theme-red { --accent:#E53935; --accent-hover:#D32F2F; --accent-darker:#B71C1C; --accent-light:#FCE4EC; --accent-border:#F5B8C0; --accent-shadow:rgba(229,57,53,0.35); }
+  body.theme-blue { --accent:#1565C0; --accent-hover:#0D47A1; --accent-darker:#0A3A80; --accent-light:#E3F2FD; --accent-border:#A8C8E8; --accent-shadow:rgba(21,101,192,0.35); }
+  body.theme-white { --accent:#8A939B; --accent-hover:#6E767D; --accent-darker:#545A60; --accent-light:#ECEFF1; --accent-border:#B0B8C0; --accent-shadow:rgba(138,147,155,0.35); }
+  body.theme-orange { --accent:#FF6B35; --accent-hover:#E85A28; --accent-darker:#C44A1F; --accent-light:#FFF0E8; --accent-border:#F5C8B8; --accent-shadow:rgba(255,107,53,0.35); }
+  body.theme-purple { --accent:#7B2FBE; --accent-hover:#6A27A8; --accent-darker:#541F8A; --accent-light:#F3E8FA; --accent-border:#D0B8E8; --accent-shadow:rgba(123,47,190,0.35); }
+  body.theme-pink { --accent:#E91E63; --accent-hover:#D81B60; --accent-darker:#AD1457; --accent-light:#FCE4EC; --accent-border:#F5B8D0; --accent-shadow:rgba(233,30,99,0.35); }
+  body.theme-turquoise { --accent:#00BCD4; --accent-hover:#00ACC1; --accent-darker:#00838F; --accent-light:#E0F7FA; --accent-border:#B0E0E8; --accent-shadow:rgba(0,188,212,0.35); }
+  body.theme-gold { --accent:#F4B400; --accent-hover:#E0A300; --accent-darker:#B87A00; --accent-light:#FFF8E1; --accent-border:#F5E0A0; --accent-shadow:rgba(244,180,0,0.35); }
+
+  /* Frutiger Aero */
+  body.theme-oldflype {
+    --accent:#4AB8E8; --accent-hover:#3AA0D0; --accent-darker:#2A88B8;
+    --accent-light:#E8F6FC; --accent-border:#A8D8F0; --accent-shadow:rgba(74,184,232,0.4);
+  }
+  body.theme-oldflype .action-circle,
+  body.theme-oldflype .btn-primary {
+    background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 100%), var(--accent);
+    border-radius: 20px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 2px 8px var(--accent-shadow);
+  }
+  body.theme-oldflype .sidebar-profile {
+    background: linear-gradient(180deg, #8FD4F0 0%, #4AB8E8 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  body.theme-oldflype .sidebar-profile::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60'%3E%3Cpath fill='rgba(255,255,255,0.3)' d='M20,40 Q30,25 45,30 Q55,20 70,28 Q85,22 100,30 Q115,25 130,32 Q145,28 160,35 Q175,30 190,38 L190,60 L20,60 Z'/%3E%3C/svg%3E");
+    background-size: 200px 60px;
+    background-position: bottom;
+    background-repeat: repeat-x;
+    opacity: 0.6;
+  }
+  body.theme-oldflype .avatar::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 100%);
+    border-radius: 50% 50% 0 0;
+  }
+
+  /* Тёмная тема */
+  body.dark {
+    --white: #1A1D21;
+    --bg: #0F1216;
+    --chat-bg: #1A1D21;
+    --border: #2A2F36;
+    --border-light: #252A30;
+    --text: #FFFFFF;
+    --text-secondary: #B8BDC6;
+    --text-muted: #6E7680;
+    --accent-light: rgba(0,175,240,0.15);
+  }
+
   * { margin: 0; padding: 0; box-sizing: border-box; }
   
   body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    min-height: 100vh;
-    background: linear-gradient(180deg, #a8d8f0 0%, #5bb5e0 50%, #2d8bc4 100%);
-    overflow-x: hidden;
-    position: relative;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
   }
 
-  /* Облачка */
-  .cloud {
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* ===== АНИМАЦИИ ===== */
+  @keyframes logoFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes screenEnter {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes modalPop {
+    0% { transform: scale(0.9); opacity: 0; }
+    60% { transform: scale(1.02); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes circleRipple {
+    0% { transform: scale(0); opacity: 0.6; }
+    100% { transform: scale(2.5); opacity: 0; }
+  }
+  @keyframes onlinePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(127,186,0,0.6); }
+    50% { box-shadow: 0 0 0 4px rgba(127,186,0,0); }
+  }
+  @keyframes badgePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  @keyframes avatarWiggle {
+    0%, 100% { transform: rotate(0); }
+    25% { transform: rotate(-5deg); }
+    75% { transform: rotate(5deg); }
+  }
+  @keyframes messageEnterRight {
+    from { opacity: 0; transform: translateX(30px) scale(0.9); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  @keyframes messageEnterLeft {
+    from { opacity: 0; transform: translateX(-30px) scale(0.9); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+  @keyframes toastSlideIn {
+    0% { transform: translateX(400px); opacity: 0; }
+    60% { transform: translateX(-10px); }
+    100% { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes fadeOutRight {
+    to { transform: translateX(400px); opacity: 0; }
+  }
+  @keyframes typingPulse {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+  @keyframes avatarBreathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  @keyframes dotPop {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+  }
+  @keyframes sendFly {
+    0% { transform: translate(0,0) rotate(0); opacity: 1; }
+    100% { transform: translate(20px,-20px) rotate(45deg); opacity: 0; }
+  }
+  @keyframes voiceWave {
+    0%, 100% { height: 8px; }
+    50% { height: 20px; }
+  }
+  @keyframes voicePulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.7; }
+  }
+  @keyframes incomingCallPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.5); }
+    50% { box-shadow: 0 0 0 20px rgba(255,255,255,0); }
+  }
+  @keyframes pulseGreen {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(52,168,83,0.6); }
+    50% { box-shadow: 0 0 0 12px rgba(52,168,83,0); }
+  }
+  @keyframes shine {
+    0% { left: -100%; }
+    100% { left: 100%; }
+  }
+
+  /* ===== AUTH SCREEN ===== */
+  #authScreen {
     position: fixed;
-    background: rgba(255, 255, 255, 0.6);
-    border-radius: 100px;
-    animation: float linear infinite;
-    filter: blur(2px);
-    z-index: 0;
-  }
-  .cloud::before, .cloud::after {
-    content: '';
-    position: absolute;
-    background: rgba(255, 255, 255, 0.6);
-    border-radius: 100px;
-  }
-  .cloud1 { width: 140px; height: 45px; top: 8%; animation-duration: 35s; }
-  .cloud1::before { width: 70px; height: 70px; top: -35px; left: 25px; }
-  .cloud1::after { width: 90px; height: 55px; top: -22px; left: 55px; }
-  
-  .cloud2 { width: 180px; height: 55px; top: 25%; animation-duration: 45s; animation-delay: -10s; }
-  .cloud2::before { width: 85px; height: 85px; top: -42px; left: 35px; }
-  .cloud2::after { width: 110px; height: 65px; top: -28px; left: 70px; }
-  
-  .cloud3 { width: 120px; height: 40px; top: 55%; animation-duration: 40s; animation-delay: -20s; }
-  .cloud3::before { width: 60px; height: 60px; top: -30px; left: 20px; }
-  .cloud3::after { width: 75px; height: 48px; top: -20px; left: 45px; }
-
-  .cloud4 { width: 160px; height: 50px; top: 75%; animation-duration: 50s; animation-delay: -5s; }
-  .cloud4::before { width: 80px; height: 80px; top: -40px; left: 30px; }
-  .cloud4::after { width: 100px; height: 60px; top: -25px; left: 60px; }
-
-  @keyframes float {
-    0% { left: -250px; }
-    100% { left: 110%; }
-  }
-
-  /* Шапка */
-  .header {
-    position: relative;
-    z-index: 1;
-    padding: 30px 40px 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .logo {
-    font-size: 32px;
-    font-weight: 300;
-    color: white;
-    letter-spacing: 3px;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
-  }
-
-  .logo span {
-    font-weight: 600;
-  }
-
-  .user-badge {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(10px);
-    padding: 8px 16px;
-    border-radius: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-  }
-
-  .user-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #ffffff 0%, #d0e8f5 100%);
+    inset: 0;
+    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
-    color: #2d8bc4;
-    font-size: 16px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    z-index: 3000;
+    animation: screenEnter 0.5s ease-out;
   }
+  #authScreen.hidden { display: none; }
 
-  .user-name {
-    color: white;
-    font-weight: 500;
-    font-size: 14px;
-  }
-
-  /* Приветствие */
-  .greeting-section {
-    position: relative;
-    z-index: 1;
-    padding: 20px 40px 30px;
-  }
-
-  .greeting-text {
-    font-size: 28px;
-    font-weight: 300;
-    color: white;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    margin-bottom: 4px;
-  }
-
-  .greeting-text strong {
-    font-weight: 600;
-  }
-
-  .greeting-sub {
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.85);
-  }
-
-  /* Сетка модулей */
-  .modules-grid {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 20px;
-    padding: 0 40px 40px;
-    max-width: 1200px;
-  }
-
-  .module-card {
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(15px);
-    border-radius: 20px;
-    padding: 24px 20px;
-    cursor: pointer;
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    animation: cardAppear 0.6s ease-out backwards;
-  }
-
-  .module-card:nth-child(1) { animation-delay: 0.05s; }
-  .module-card:nth-child(2) { animation-delay: 0.1s; }
-  .module-card:nth-child(3) { animation-delay: 0.15s; }
-  .module-card:nth-child(4) { animation-delay: 0.2s; }
-  .module-card:nth-child(5) { animation-delay: 0.25s; }
-  .module-card:nth-child(6) { animation-delay: 0.3s; }
-  .module-card:nth-child(7) { animation-delay: 0.35s; }
-  .module-card:nth-child(8) { animation-delay: 0.4s; }
-  .module-card:nth-child(9) { animation-delay: 0.45s; }
-  .module-card:nth-child(10) { animation-delay: 0.5s; }
-
-  @keyframes cardAppear {
-    from {
-      opacity: 0;
-      transform: translateY(30px) scale(0.9);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-
-  .module-card:hover {
-    transform: translateY(-8px) scale(1.03);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
-    background: rgba(255, 255, 255, 0.95);
-  }
-
-  .module-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s;
-  }
-
-  .module-card:hover .module-icon {
-    transform: scale(1.1) rotate(-5deg);
-  }
-
-  .module-icon svg {
-    width: 28px;
-    height: 28px;
-    stroke: white;
-    fill: none;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  .module-name {
-    font-size: 14px;
-    font-weight: 600;
-    color: #1f2937;
-    margin-bottom: 4px;
-  }
-
-  .module-desc {
-    font-size: 11px;
-    color: #6b7280;
-  }
-
-  /* Цвета иконок */
-  .icon-messenger { background: linear-gradient(135deg, #00a8e8 0%, #0077b6 100%); }
-  .icon-search { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); }
-  .icon-weather { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); }
-  .icon-news { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
-  .icon-map { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
-  .icon-ai { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
-  .icon-mail { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
-  .icon-translate { background: linear-gradient(135deg, #ec4899 0%, #db2777 100%); }
-  .icon-reminders { background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%); }
-  .icon-games { background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%); }
-
-  /* Тост приветствия */
-  .greeting-toast {
-    position: fixed;
-    top: 24px;
-    right: 24px;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(20px);
-    padding: 18px 24px;
-    border-radius: 16px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-    border-left: 4px solid #00a8e8;
-    z-index: 1000;
-    max-width: 320px;
-    animation: toastIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .greeting-toast.hiding {
-    animation: toastOut 0.5s ease-in forwards;
-  }
-
-  @keyframes toastIn {
-    from {
-      transform: translateX(400px) scale(0.8);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0) scale(1);
-      opacity: 1;
-    }
-  }
-
-  @keyframes toastOut {
-    to {
-      transform: translateX(400px) scale(0.8);
-      opacity: 0;
-    }
-  }
-
-  .toast-title {
-    font-weight: 700;
-    font-size: 15px;
-    color: #0077b6;
-    margin-bottom: 4px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .toast-title::before {
-    content: '';
-    width: 8px;
-    height: 8px;
-    background: #00a8e8;
-    border-radius: 50%;
-    animation: pulse 2s infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(1.3); }
-  }
-
-  .toast-text {
-    font-size: 14px;
-    color: #4b5563;
-    line-height: 1.4;
-  }
-
-  /* Модалка входа */
-  .modal-overlay {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2000;
-    animation: fadeIn 0.3s ease-out;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  .modal {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(20px);
-    padding: 40px;
-    border-radius: 24px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  .auth-card {
+    background: var(--white);
+    border-radius: 8px;
+    padding: 32px;
     max-width: 420px;
     width: 90%;
-    animation: modalIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: modalPop 0.5s cubic-bezier(0.34,1.56,0.64,1);
   }
 
-  @keyframes modalIn {
-    from {
-      transform: scale(0.7) translateY(40px);
-      opacity: 0;
-    }
-    to {
-      transform: scale(1) translateY(0);
-      opacity: 1;
-    }
-  }
-
-  .modal-logo {
-    text-align: center;
-    font-size: 36px;
+  .auth-logo {
+    font-size: 40px;
     font-weight: 300;
-    color: #0077b6;
-    letter-spacing: 4px;
-    margin-bottom: 8px;
-  }
-
-  .modal-logo span { font-weight: 600; }
-
-  .modal-sub {
+    color: var(--accent);
     text-align: center;
-    color: #6b7280;
-    font-size: 14px;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
+    animation: logoFloat 3s ease-in-out infinite;
+    letter-spacing: 2px;
   }
+  .auth-logo span { font-weight: 700; }
 
-  .form-group {
-    margin-bottom: 16px;
+  .auth-tabs {
+    display: flex;
+    border-bottom: 2px solid var(--border-light);
+    margin-bottom: 20px;
   }
-
-  .form-group label {
-    display: block;
-    font-size: 12px;
+  .auth-tab {
+    flex: 1;
+    padding: 12px;
+    text-align: center;
+    font-size: 13px;
     font-weight: 600;
-    color: #4b5563;
-    margin-bottom: 6px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
-
-  .form-group input {
-    width: 100%;
-    padding: 12px 16px;
-    border: 2px solid #e5e7eb;
-    border-radius: 12px;
-    font-size: 14px;
-    outline: none;
-    transition: all 0.3s;
-    background: white;
+  .auth-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
   }
 
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13.5px;
+    outline: none;
+    background: var(--white);
+    color: var(--text);
+    transition: all 0.15s;
+  }
   .form-group input:focus {
-    border-color: #00a8e8;
-    box-shadow: 0 0 0 4px rgba(0, 168, 232, 0.15);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-shadow);
   }
 
   .btn-primary {
     width: 100%;
-    padding: 14px;
-    background: linear-gradient(135deg, #00a8e8 0%, #0077b6 100%);
+    padding: 12px;
+    background: var(--accent);
     color: white;
     border: none;
-    border-radius: 12px;
-    font-size: 15px;
+    border-radius: var(--radius);
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s;
+    transition: all 0.15s;
     margin-top: 8px;
-    box-shadow: 0 4px 12px rgba(0, 168, 232, 0.3);
+  }
+  .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 12px var(--accent-shadow); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ===== MAIN APP ===== */
+  #app {
+    display: none;
+    height: 100vh;
+    width: 100vw;
+  }
+  #app.visible { display: flex; }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width: 280px;
+    background: var(--white);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
   }
 
-  .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 168, 232, 0.4);
+  .sidebar-profile {
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-light);
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+  }
+  .sidebar-profile:hover {
+    background: linear-gradient(135deg, var(--accent-light), transparent);
+  }
+  .sidebar-profile:hover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 50%, var(--accent-shadow), transparent 70%);
+    opacity: 0.3;
+    pointer-events: none;
   }
 
-  .hidden { display: none !important; }
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .avatar.large { width: 90px; height: 90px; font-size: 36px; }
 
-  @media (max-width: 768px) {
-    .header, .greeting-section, .modules-grid {
-      padding-left: 20px;
-      padding-right: 20px;
+  .online-dot {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 12px;
+    height: 12px;
+    background: var(--online);
+    border: 2px solid var(--white);
+    border-radius: 50%;
+    animation: onlinePulse 2s infinite, dotPop 0.3s ease-out;
+  }
+
+  .profile-info { flex: 1; min-width: 0; }
+  .profile-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .profile-status {
+    font-size: 11.5px;
+    color: var(--online);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .profile-status::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--online);
+    border-radius: 50%;
+  }
+
+  .sidebar-search {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-light);
+    position: relative;
+  }
+  .sidebar-search svg {
+    position: absolute;
+    left: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    height: 14px;
+    stroke: var(--text-muted);
+  }
+  .sidebar-search input {
+    width: 100%;
+    padding: 8px 12px 8px 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    outline: none;
+    background: var(--bg);
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .sidebar-search input:focus {
+    border-color: var(--accent);
+    background: var(--white);
+  }
+
+  .sidebar-logout {
+    padding: 10px 16px;
+    color: var(--danger);
+    font-size: 13px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.15s;
+  }
+  .sidebar-logout:hover { background: rgba(217,48,37,0.05); }
+  .sidebar-logout svg { width: 14px; height: 14px; stroke: var(--danger); }
+
+  .sidebar-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .sidebar-tab {
+    flex: 1;
+    padding: 10px;
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+  }
+  .sidebar-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .sidebar-actions {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .btn-secondary {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-secondary svg { width: 12px; height: 12px; }
+
+  .chat-list {
+    flex: 1;
+    overflow-y: auto;
+  }
+  .chat-group-title {
+    padding: 8px 16px 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .chat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .chat-item:hover { background: var(--bg); }
+  .chat-item:hover .avatar { animation: avatarWiggle 0.4s ease; }
+  .chat-item:hover::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shine 0.6s;
+  }
+  .chat-item.active {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding-left: 13px;
+  }
+
+  .chat-item .avatar { width: 38px; height: 38px; font-size: 14px; }
+  .chat-info { flex: 1; min-width: 0; }
+  .chat-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chat-preview {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chat-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .chat-time {
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+  .unread-badge {
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    animation: badgePulse 2s infinite;
+  }
+
+  /* ===== CHAT AREA ===== */
+  .chat-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--chat-bg);
+    min-width: 0;
+  }
+
+  .chat-header {
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--white);
+  }
+  .chat-header-info { flex: 1; }
+  .chat-header-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .chat-header-status {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+  .chat-header-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .action-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: none;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .action-circle:hover { transform: scale(1.08); box-shadow: 0 4px 12px var(--accent-shadow); }
+  .action-circle:active { transform: scale(0.95); }
+  .action-circle svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 2; }
+  .action-circle .ripple {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+    animation: circleRipple 0.6s ease-out;
+    pointer-events: none;
+  }
+
+  .messages-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--chat-bg);
+  }
+
+  .message-row {
+    display: flex;
+    max-width: 65%;
+    animation-duration: 0.3s;
+    animation-fill-mode: both;
+  }
+  .message-row.out {
+    align-self: flex-end;
+    animation-name: messageEnterRight;
+  }
+  .message-row.in {
+    align-self: flex-start;
+    animation-name: messageEnterLeft;
+  }
+
+  .message-bubble {
+    padding: 10px 14px;
+    border-radius: 14px;
+    position: relative;
+    max-width: 100%;
+    word-wrap: break-word;
+  }
+  .message-row.out .message-bubble {
+    background: var(--accent-light);
+    border: 1px solid var(--accent-border);
+    border-bottom-right-radius: 4px;
+  }
+  .message-row.in .message-bubble {
+    background: #F4F6F8;
+    border: 1px solid var(--border-light);
+    border-bottom-left-radius: 4px;
+  }
+  body.dark .message-row.in .message-bubble { background: #252A30; }
+
+  .message-sender {
+    font-size: 11.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .message-text {
+    font-size: 13.5px;
+    color: var(--text);
+    line-height: 1.4;
+    word-wrap: break-word;
+  }
+  .message-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    margin-top: 4px;
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+  .message-checks {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-style: italic;
+  }
+  .typing-dots {
+    display: flex;
+    gap: 3px;
+  }
+  .typing-dots span {
+    width: 6px;
+    height: 6px;
+    background: var(--text-secondary);
+    border-radius: 50%;
+    animation: typingPulse 1.4s infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+  .input-area {
+    padding: 12px 20px;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--white);
+  }
+  .input-area input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    font-size: 13.5px;
+    outline: none;
+    background: var(--bg);
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .input-area input:focus {
+    border-color: var(--accent);
+    background: var(--white);
+  }
+
+  /* ===== PROFILE PANEL ===== */
+  .profile-panel {
+    width: 280px;
+    background: var(--white);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px;
+    flex-shrink: 0;
+  }
+  .profile-panel .avatar {
+    width: 90px;
+    height: 90px;
+    font-size: 36px;
+    margin-bottom: 16px;
+    animation: avatarBreathe 4s ease-in-out infinite;
+  }
+  .profile-panel-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .profile-panel-status {
+    font-size: 12px;
+    color: var(--online);
+    margin-bottom: 20px;
+  }
+  .profile-section {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+  .profile-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .profile-section-value {
+    font-size: 13px;
+    color: var(--text);
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .theme-selector {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .theme-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .theme-dot:hover { transform: scale(1.15); }
+  .theme-dot.active { border-color: var(--text); box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--text); }
+
+  /* ===== TOAST ===== */
+  .toast-container {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 4000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .toast {
+    background: var(--white);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    min-width: 260px;
+    max-width: 340px;
+    animation: toastSlideIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .toast.hiding { animation: fadeOutRight 0.4s ease-in forwards; }
+  .toast-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .toast-icon svg { width: 12px; height: 12px; stroke: white; }
+  .toast-content { flex: 1; }
+  .toast-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+  .toast-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3500;
+    animation: screenEnter 0.2s ease-out;
+  }
+  .modal-overlay.hidden { display: none; }
+  .modal {
+    background: var(--white);
+    border-radius: 6px;
+    padding: 24px;
+    max-width: 400px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    animation: modalPop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+  }
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    color: var(--text-secondary);
+  }
+  .modal-close:hover { background: var(--bg); }
+  .modal-close svg { width: 16px; height: 16px; }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    animation: screenEnter 0.5s ease-out;
+  }
+  .empty-state-logo {
+    font-size: 48px;
+    font-weight: 300;
+    color: var(--accent);
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+  }
+  .empty-state-logo span { font-weight: 700; }
+  .empty-state-text { font-size: 14px; }
+
+  /* ===== MOBILE ===== */
+  .back-btn { display: none; }
+
+  @media (max-width: 900px) {
+    .sidebar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 100;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.1);
     }
-    .modules-grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+    .sidebar.open { transform: translateX(0); }
+    .profile-panel {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 100;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      width: 300px;
+      box-shadow: -4px 0 20px rgba(0,0,0,0.1);
     }
-    .greeting-text { font-size: 22px; }
+    .profile-panel.open { transform: translateX(0); }
+    .back-btn { display: flex; }
+  }
+
+  @media (max-width: 500px) {
+    .profile-panel { width: 100%; }
+    .message-row { max-width: 85%; }
+    .chat-header, .messages-container, .input-area { padding-left: 12px; padding-right: 12px; }
   }
 </style>
 </head>
-<body>
+<body class="theme-standard">
 
-<!-- Облачка -->
-<div class="cloud cloud1"></div>
-<div class="cloud cloud2"></div>
-<div class="cloud cloud3"></div>
-<div class="cloud cloud4"></div>
-
-<!-- Модалка входа -->
-<div class="modal-overlay" id="loginModal">
-  <div class="modal">
-    <div class="modal-logo">Fly<span>pe</span></div>
-    <div class="modal-sub">Войдите, чтобы продолжить полёт</div>
-    <div class="form-group">
-      <label>Имя</label>
-      <input type="text" id="firstName" placeholder="Даниил">
+<!-- AUTH SCREEN -->
+<div id="authScreen">
+  <div class="auth-card">
+    <div class="auth-logo">Fly<span>pe</span>.</div>
+    <div class="auth-tabs">
+      <div class="auth-tab active" data-tab="login">Вход</div>
+      <div class="auth-tab" data-tab="register">Регистрация</div>
     </div>
-    <div class="form-group">
-      <label>Фамилия</label>
-      <input type="text" id="lastName" placeholder="Коровин">
+    <div id="authForm">
+      <div class="form-group" id="firstNameGroup" style="display:none">
+        <label>Имя</label>
+        <input type="text" id="firstName" placeholder="Даниил">
+      </div>
+      <div class="form-group" id="lastNameGroup" style="display:none">
+        <label>Фамилия</label>
+        <input type="text" id="lastName" placeholder="Коровин">
+      </div>
+      <div class="form-group">
+        <label>Логин</label>
+        <input type="text" id="username" placeholder="username">
+      </div>
+      <div class="form-group">
+        <label>Пароль</label>
+        <input type="password" id="password" placeholder="••••••••">
+      </div>
+      <button class="btn-primary" id="authBtn">Войти</button>
     </div>
-    <button class="btn-primary" onclick="login()">Войти в Flype</button>
   </div>
 </div>
 
-<!-- Тост приветствия -->
-<div class="greeting-toast hidden" id="greetingToast">
-  <div class="toast-title">Flype</div>
-  <div class="toast-text" id="greetingText"></div>
-</div>
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
 
-<!-- Шапка -->
-<div class="header">
-  <div class="logo">Fly<span>pe</span></div>
-  <div class="user-badge">
-    <div class="user-avatar" id="userAvatar">Д</div>
-    <div class="user-name" id="userName">Гость</div>
-  </div>
-</div>
-
-<!-- Приветствие -->
-<div class="greeting-section">
-  <div class="greeting-text" id="greetingMain">Добро пожаловать</div>
-  <div class="greeting-sub">Выберите модуль, чтобы начать</div>
-</div>
-
-<!-- Сетка модулей -->
-<div class="modules-grid">
-  
-  <div class="module-card" onclick="openModule('messenger')">
-    <div class="module-icon icon-messenger">
-      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+<!-- MAIN APP -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-profile" onclick="toggleProfile()">
+      <div class="avatar" id="sidebarAvatar">Д</div>
+      <div class="profile-info">
+        <div class="profile-name" id="sidebarName">Даниил Коровин</div>
+        <div class="profile-status">В сети</div>
+      </div>
     </div>
-    <div class="module-name">Мессенджер</div>
-    <div class="module-desc">Чаты и звонки</div>
-  </div>
 
-  <div class="module-card" onclick="openModule('search')">
-    <div class="module-icon icon-search">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <div class="sidebar-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" placeholder="Поиск">
     </div>
-    <div class="module-name">Поиск</div>
-    <div class="module-desc">Умный поиск с ИИ</div>
-  </div>
 
-  <div class="module-card" onclick="openModule('weather')">
-    <div class="module-icon icon-weather">
-      <svg viewBox="0 0 24 24"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/></svg>
+    <div class="sidebar-logout" onclick="logout()">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Выход
     </div>
-    <div class="module-name">Погода</div>
-    <div class="module-desc">Прогноз на неделю</div>
-  </div>
 
-  <div class="module-card" onclick="openModule('news')">
-    <div class="module-icon icon-news">
-      <svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z"/></svg>
+    <div class="sidebar-tabs">
+      <div class="sidebar-tab active">Чаты</div>
+      <div class="sidebar-tab">Статусы</div>
     </div>
-    <div class="module-name">Новости</div>
-    <div class="module-desc">Мировые события</div>
-  </div>
 
-  <div class="module-card" onclick="openModule('map')">
-    <div class="module-icon icon-map">
-      <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <div class="sidebar-actions">
+      <button class="btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Новый
+      </button>
+      <button class="btn-secondary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Группа
+      </button>
     </div>
-    <div class="module-name">Карты</div>
-    <div class="module-desc">Навигация</div>
-  </div>
 
-  <div class="module-card" onclick="openModule('ai')">
-    <div class="module-icon icon-ai">
-      <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    <div class="chat-list" id="chatList">
+      <div class="chat-group-title">Сегодня</div>
+      <div class="chat-item active" onclick="selectChat(this, 'Друзья', 3)">
+        <div class="avatar">Д</div>
+        <div class="chat-info">
+          <div class="chat-name">Друзья</div>
+          <div class="chat-preview">🎤 Голосовое</div>
+        </div>
+        <div class="chat-meta">
+          <div class="chat-time">01:47</div>
+        </div>
+      </div>
+      <div class="chat-group-title">Раньше</div>
+      <div class="chat-item" onclick="selectChat(this, 'Администратор Flype', 1)">
+        <div class="avatar" style="background: linear-gradient(135deg, #00d4ff, #0099cc); font-size: 11px;">Flype</div>
+        <div class="chat-info">
+          <div class="chat-name">Администратор Flype 💙</div>
+          <div class="chat-preview">Я разблокировал пользовате...</div>
+        </div>
+        <div class="chat-meta">
+          <div class="chat-time">22:43</div>
+          <div class="unread-badge">1</div>
+        </div>
+      </div>
+      <div class="chat-item" onclick="selectChat(this, 'Пользователь', 1)">
+        <div class="avatar">П</div>
+        <div class="chat-info">
+          <div class="chat-name">Пользователь</div>
+          <div class="chat-preview">Нет сообщений</div>
+        </div>
+        <div class="chat-meta">
+          <div class="chat-time"></div>
+        </div>
+      </div>
+      <div class="chat-item" onclick="selectChat(this, 'Татьяна Растригина', 1)">
+        <div class="avatar">Т</div>
+        <div class="chat-info">
+          <div class="chat-name">Татьяна Растригина</div>
+          <div class="chat-preview">Нет сообщений</div>
+        </div>
+        <div class="chat-meta">
+          <div class="chat-time"></div>
+        </div>
+      </div>
     </div>
-    <div class="module-name">ИИ-ассистент</div>
-    <div class="module-desc">Flype AI</div>
-  </div>
+  </aside>
 
-  <div class="module-card" onclick="openModule('mail')">
-    <div class="module-icon icon-mail">
-      <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+  <!-- CHAT AREA -->
+  <main class="chat-area">
+    <div class="chat-header">
+      <button class="action-circle back-btn" onclick="toggleSidebar()">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="chat-header-info">
+        <div class="chat-header-name" id="currentChatName">Друзья</div>
+        <div class="chat-header-status" id="currentChatStatus">3 участника</div>
+      </div>
+      <div class="chat-header-actions">
+        <button class="action-circle" onclick="ripple(event)">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="action-circle" onclick="ripple(event)">
+          <svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        </button>
+        <button class="action-circle" onclick="ripple(event)">
+          <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </button>
+        <button class="action-circle" onclick="toggleProfile()">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        </button>
+      </div>
     </div>
-    <div class="module-name">Почта</div>
-    <div class="module-desc">Все ящики в одном</div>
-  </div>
 
-  <div class="module-card" onclick="openModule('translate')">
-    <div class="module-icon icon-translate">
-      <svg viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+    <div class="messages-container" id="messagesContainer">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-state-logo">Flype<span>™</span></div>
+        <div class="empty-state-text">Выберите контакт слева или создайте новый чат</div>
+      </div>
     </div>
-    <div class="module-name">Переводчик</div>
-    <div class="module-desc">100+ языков</div>
-  </div>
 
-  <div class="module-card" onclick="openModule('reminders')">
-    <div class="module-icon icon-reminders">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <div class="input-area">
+      <button class="action-circle" onclick="ripple(event)">
+        <svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+      </button>
+      <input type="text" id="messageInput" placeholder="Введите сообщение..." onkeypress="handleMessageKey(event)">
+      <button class="action-circle" onclick="ripple(event)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+      </button>
+      <button class="action-circle" onclick="ripple(event)">
+        <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <button class="action-circle" onclick="sendMessage()">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
     </div>
-    <div class="module-name">Напоминания</div>
-    <div class="module-desc">Ничего не забудешь</div>
-  </div>
+  </main>
 
-  <div class="module-card" onclick="openModule('games')">
-    <div class="module-icon icon-games">
-      <svg viewBox="0 0 24 24"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="2"/></svg>
+  <!-- PROFILE PANEL -->
+  <aside class="profile-panel" id="profilePanel">
+    <div class="avatar large" id="profileAvatar">Д</div>
+    <div class="profile-panel-name" id="profileName">Даниил Коровин</div>
+    <div class="profile-panel-status">● В сети</div>
+
+    <div class="profile-section">
+      <div class="profile-section-title">О себе</div>
+      <div class="profile-section-value">Пользователь Flype</div>
     </div>
-    <div class="module-name">Мини-игры</div>
-    <div class="module-desc">Отдыхай с пользой</div>
-  </div>
 
+    <div class="profile-section">
+      <div class="profile-section-title">Телефон</div>
+      <div class="profile-section-value">+7 (999) 123-45-67</div>
+    </div>
+
+    <div class="profile-section">
+      <div class="profile-section-title">Цветовая тема</div>
+      <div class="theme-selector">
+        <div class="theme-dot active" style="background:#00AFF0" data-theme="theme-standard" onclick="setTheme(this)"></div>
+        <div class="theme-dot" style="background:#25D366" data-theme="theme-green" onclick="setTheme(this)"></div>
+        <div class="theme-dot" style="background:#E53935" data-theme="theme-red" onclick="setTheme(this)"></div>
+        <div class="theme-dot" style="background:#1565C0" data-theme="theme-blue" onclick="setTheme(this)"></div>
+        <div class="theme-dot" style="background:#8A939B" data-theme="theme-white" onclick="setTheme(this)"></div>
+        <div class="theme-dot" style="background:#FF6B35" data-theme="theme-orange" onclick="setTheme(this)"></div>
+        <div class="theme-dot" style="background:#7B2FBE" data-theme="theme-purple" onclick="setTheme(this)"></div>
+        <div class="theme-dot" style="background:#E91E63" data-theme="theme-pink" onclick="setTheme(this)"></div>
+        <div class="theme-dot" style="background:#00BCD4" data-theme="theme-turquoise" onclick="setTheme(this)"></div>
+        <div class="theme-dot" style="background:#F4B400" data-theme="theme-gold" onclick="setTheme(this)"></div>
+        <div class="theme-dot" style="background: linear-gradient(135deg, #8FD4F0, #4AB8E8)" data-theme="theme-oldflype" onclick="setTheme(this)" title="Frutiger Aero"></div>
+      </div>
+    </div>
+
+    <div class="profile-section">
+      <div class="profile-section-title">Тёмная тема</div>
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer">
+        <input type="checkbox" id="darkToggle" onchange="toggleDark()">
+        <span style="font-size:13px; color:var(--text)">Включить</span>
+      </label>
+    </div>
+  </aside>
 </div>
 
 <script>
-  window.onload = function() {
-    const savedUser = localStorage.getItem('flype_user');
-    if (savedUser) {
-      const user = JSON.parse(savedUser);
-      showApp(user.firstName, user.lastName, false);
+  // ===== AUTH =====
+  let currentTab = 'login';
+  document.querySelectorAll('.auth-tab').forEach(tab => {
+    tab.onclick = () => {
+      document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentTab = tab.dataset.tab;
+      const isRegister = currentTab === 'register';
+      document.getElementById('firstNameGroup').style.display = isRegister ? 'block' : 'none';
+      document.getElementById('lastNameGroup').style.display = isRegister ? 'block' : 'none';
+      document.getElementById('authBtn').textContent = isRegister ? 'Зарегистрироваться' : 'Войти';
+    };
+  });
+
+  document.getElementById('authBtn').onclick = () => {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+    if (!username || !password) { showToast('Ошибка', 'Заполните все поля', 'error'); return; }
+    
+    let firstName, lastName, isNew;
+    if (currentTab === 'register') {
+      firstName = document.getElementById('firstName').value.trim();
+      lastName = document.getElementById('lastName').value.trim();
+      if (!firstName || !lastName) { showToast('Ошибка', 'Заполните все поля', 'error'); return; }
+      isNew = true;
+    } else {
+      const saved = localStorage.getItem('flype_user');
+      if (saved) {
+        const u = JSON.parse(saved);
+        firstName = u.firstName;
+        lastName = u.lastName;
+        isNew = false;
+      } else {
+        firstName = username;
+        lastName = '';
+        isNew = true;
+      }
     }
+    
+    localStorage.setItem('flype_user', JSON.stringify({ firstName, lastName, username }));
+    document.getElementById('authScreen').classList.add('hidden');
+    document.getElementById('app').classList.add('visible');
+    initApp(firstName, lastName, isNew);
   };
 
-  function login() {
-    const firstName = document.getElementById('firstName').value.trim();
-    const lastName = document.getElementById('lastName').value.trim();
+  // ===== APP INIT =====
+  function initApp(firstName, lastName, isNew) {
+    const fullName = `${firstName} ${lastName}`.trim();
+    const initial = firstName[0].toUpperCase();
     
-    if (!firstName || !lastName) {
-      alert('Пожалуйста, заполните все поля');
-      return;
-    }
+    document.getElementById('sidebarName').textContent = fullName;
+    document.getElementById('sidebarAvatar').textContent = initial;
+    document.getElementById('profileName').textContent = fullName;
+    document.getElementById('profileAvatar').textContent = initial;
 
-    localStorage.setItem('flype_user', JSON.stringify({ firstName, lastName }));
-    document.getElementById('loginModal').classList.add('hidden');
-    showApp(firstName, lastName, true);
-  }
-
-  function showApp(firstName, lastName, isNew) {
-    document.getElementById('userName').textContent = `${firstName} ${lastName}`;
-    document.getElementById('userAvatar').textContent = firstName[0].toUpperCase();
-    
+    // Приветствие
     const hour = new Date().getHours();
     let greeting;
-    
     if (isNew) {
       greeting = `Добро пожаловать в Flype, ${firstName}!`;
-      document.getElementById('greetingMain').innerHTML = `Добро пожаловать, <strong>${firstName}</strong>!`;
     } else {
       let timeGreeting;
       if (hour >= 5 && hour < 12) timeGreeting = 'Доброе утро';
       else if (hour >= 12 && hour < 17) timeGreeting = 'Добрый день';
       else if (hour >= 17 && hour < 23) timeGreeting = 'Добрый вечер';
       else timeGreeting = 'Доброй ночи';
-      
       greeting = `${timeGreeting}, ${firstName}! Рады вас снова видеть.`;
-      document.getElementById('greetingMain').innerHTML = `${timeGreeting}, <strong>${firstName}</strong>!`;
     }
+    setTimeout(() => showToast('Flype', greeting, 'greeting'), 500);
+  }
 
-    const toast = document.getElementById('greetingToast');
-    document.getElementById('greetingText').textContent = greeting;
-    toast.classList.remove('hidden');
+  // Проверяем сохранённого пользователя при загрузке
+  window.onload = () => {
+    const saved = localStorage.getItem('flype_user');
+    if (saved) {
+      const u = JSON.parse(saved);
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('app').classList.add('visible');
+      initApp(u.firstName, u.lastName, false);
+    }
+  };
 
+  function logout() {
+    localStorage.removeItem('flype_user');
+    location.reload();
+  }
+
+  // ===== CHAT =====
+  function selectChat(el, name, participants) {
+    document.querySelectorAll('.chat-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('currentChatName').textContent = name;
+    document.getElementById('currentChatStatus').textContent = `${participants} ${participants === 1 ? 'участник' : 'участника'}`;
+    document.getElementById('emptyState').style.display = 'none';
+    
+    // Демо-сообщения
+    const container = document.getElementById('messagesContainer');
+    container.innerHTML = '';
+    addMessage('in', 'Привет! Как дела?', 'Даниил', '01:45');
+    addMessage('out', 'Отлично! Работаю над Flype 🚀', 'Вы', '01:46');
+    addMessage('in', 'Круто! Покажешь?', 'Даниил', '01:47');
+    
+    if (window.innerWidth <= 900) {
+      document.getElementById('sidebar').classList.remove('open');
+    }
+  }
+
+  function addMessage(type, text, sender, time) {
+    const container = document.getElementById('messagesContainer');
+    const row = document.createElement('div');
+    row.className = `message-row ${type}`;
+    const checks = type === 'out' ? '<span class="message-checks">✓✓</span>' : '';
+    row.innerHTML = `
+      <div class="message-bubble">
+        ${type === 'in' ? `<div class="message-sender">${sender}</div>` : ''}
+        <div class="message-text">${text}</div>
+        <div class="message-footer">${time} ${checks}</div>
+      </div>
+    `;
+    container.appendChild(row);
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const text = input.value.trim();
+    if (!text) return;
+    
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    addMessage('out', text, 'Вы', time);
+    input.value = '';
+    
+    // Имитация ответа
+    setTimeout(() => {
+      const typing = document.createElement('div');
+      typing.className = 'typing-indicator';
+      typing.id = 'typingIndicator';
+      typing.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>печатает...';
+      document.getElementById('messagesContainer').appendChild(typing);
+      document.getElementById('messagesContainer').scrollTop = 999999;
+      
+      setTimeout(() => {
+        typing.remove();
+        addMessage('in', 'Понял! 👍', 'Даниил', time);
+      }, 1500);
+    }, 500);
+  }
+
+  function handleMessageKey(e) {
+    if (e.key === 'Enter') sendMessage();
+  }
+
+  // ===== UI =====
+  function toggleProfile() {
+    document.getElementById('profilePanel').classList.toggle('open');
+  }
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+  }
+
+  function ripple(e) {
+    const btn = e.currentTarget;
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 600);
+  }
+
+  function setTheme(el) {
+    document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('active'));
+    el.classList.add('active');
+    document.body.className = document.body.className.replace(/theme-\S+/g, '').trim();
+    document.body.classList.add(el.dataset.theme);
+    if (document.getElementById('darkToggle').checked) document.body.classList.add('dark');
+  }
+
+  function toggleDark() {
+    document.body.classList.toggle('dark');
+  }
+
+  // ===== TOAST =====
+  function showToast(title, text, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = `
+      <div class="toast-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="toast-content">
+        <div class="toast-title">${title}</div>
+        <div class="toast-text">${text}</div>
+      </div>
+    `;
+    container.appendChild(toast);
     setTimeout(() => {
       toast.classList.add('hiding');
-      setTimeout(() => toast.classList.add('hidden'), 500);
+      setTimeout(() => toast.remove(), 400);
     }, 5000);
   }
-
-  function openModule(name) {
-    console.log('Открываем модуль:', name);
-    // Пока заглушка — потом подключим роутинг
-  }
-
-  document.getElementById('firstName').addEventListener('keypress', e => {
-    if (e.key === 'Enter') document.getElementById('lastName').focus();
-  });
-  document.getElementById('lastName').addEventListener('keypress', e => {
-    if (e.key === 'Enter') login();
-  });
 </script>
 
 </body>
