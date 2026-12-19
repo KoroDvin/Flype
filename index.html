@@ -3340,22 +3340,35 @@ async function sendAiMessage() {
     const input = document.getElementById('aiInput');
     const text = input.value.trim();
     if (!text) return;
+    
     addAiMessage('user', text);
     input.value = '';
+    
     const sendBtn = document.getElementById('aiSendBtn');
     sendBtn.disabled = true;
+    
     const messagesContainer = document.getElementById('aiMessages');
     const loadingDiv = document.createElement('div');
     loadingDiv.className = 'ai-message bot';
     loadingDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Думаю...';
     messagesContainer.appendChild(loadingDiv);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    
     try {
-        const history = aiMessages.map(function(m) { return (m.role === 'bot' ? 'Assistant' : 'User') + ': ' + m.text; }).join('\n');
-        const prompt = 'Ты — Flype AI, дружелюбный ассистент мессенджера Flype. Отвечай на русском языке, если пользователь пишет по-русски. Будь краток и по делу.\n\n' + history + '\nUser: ' + text;
-        const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt), { method: 'GET', headers: { 'Accept': 'text/plain' } });
+        const history = aiMessages.map(m => 
+            (m.role === 'bot' ? 'Assistant' : 'User') + ': ' + m.text
+        ).join('\n');
+        
+        const prompt = 'Ты — Flype AI, дружелюбный ассистент. Отвечай на русском, если пользователь пишет по-русски. Будь краток.\n\n' + history + '\nUser: ' + text;
+        
+        const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt), {
+            method: 'GET',
+            headers: { 'Accept': 'text/plain' }
+        });
+        
         const reply = await res.text();
         loadingDiv.remove();
+        
         if (reply && reply.length > 0 && !reply.startsWith('This operation')) {
             addAiMessage('bot', reply);
         } else {
@@ -3367,6 +3380,7 @@ async function sendAiMessage() {
         addAiMessage('bot', '❌ Ошибка сети: ' + err.message);
         Sound.error();
     }
+    
     sendBtn.disabled = false;
 }
 function addAiMessage(role, text) {
