@@ -902,13 +902,6 @@ body.dark .voice-recording-cancel:hover{background:#23272D;}
 </div>
 </div>
 </div>
-<div class="module-card">
-<h3><i class="fas fa-key"></i> API ключ ИИ</h3>
-<p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">Вставь ключ с <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--accent);">openrouter.ai/keys</a> — он хранится только в твоём браузере.</p>
-<div class="input-group">
-<label>OpenRouter API Key</label>
-<input type="password" id="aiApiKeyInput" placeholder="sk-or-v1-...">
-</div>
 <div style="display:flex;gap:8px;margin-top:10px;">
 <button class="btn" id="saveAiKeyBtn" style="flex:1;"><i class="fas fa-save"></i> Сохранить</button>
 <button class="btn btn-secondary" id="clearAiKeyBtn"><i class="fas fa-trash"></i> Удалить</button>
@@ -2531,61 +2524,53 @@ sendAiMessage();
 });
 });
 async function sendAiMessage() {
-const input = document.getElementById('aiInput');
-const text = input.value.trim();
-if (!text) return;
-const AI_KEY = localStorage.getItem('flype_ai_key') || '';
-if (!AI_KEY) {
-addAiMessage('user', text);
-addAiMessage('bot', '⚠️ API ключ не настроен.\n\nЗайди в Настройки → API ключ ИИ и вставь туда свой ключ с openrouter.ai/keys');
-input.value = '';
-return;
-}
-addAiMessage('user', text);
-input.value = '';
-const sendBtn = document.getElementById('aiSendBtn');
-sendBtn.disabled = true;
-const messagesContainer = document.getElementById('aiMessages');
-const loadingDiv = document.createElement('div');
-loadingDiv.className = 'ai-message bot';
-loadingDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Думаю...';
-messagesContainer.appendChild(loadingDiv);
-messagesContainer.scrollTop = messagesContainer.scrollHeight;
-try {
-const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-method: 'POST',
-headers: {
-'Content-Type': 'application/json',
-'Authorization': `Bearer ${AI_KEY}`,
-'HTTP-Referer': window.location.origin,
-'X-Title': 'Flype Messenger'
-},
-body: JSON.stringify({
-model: 'qwen/qwen-2.5-72b-instruct:free',
-messages: [
-{ role: 'system', content: 'Ты — Flype AI, дружелюбный ассистент мессенджера Flype. Отвечай на русском языке, если пользователь пишет по-русски. Отвечай кратко и по делу.' },
-...aiMessages.map(m => ({ role: m.role === 'bot' ? 'assistant' : 'user', content: m.text })),
-{ role: 'user', content: text }
-],
-temperature: 0.7,
-max_tokens: 1024
-})
-});
-const data = await res.json();
-loadingDiv.remove();
-if (data.choices && data.choices[0] && data.choices[0].message) {
-const reply = data.choices[0].message.content;
-addAiMessage('bot', reply);
-} else {
-addAiMessage('bot', '❌ Ошибка: ' + (data.error?.message || 'Неизвестная ошибка'));
-Sound.error();
-}
-} catch (err) {
-loadingDiv.remove();
-addAiMessage('bot', '❌ Ошибка сети: ' + err.message);
-Sound.error();
-}
-sendBtn.disabled = false;
+async function sendAiMessage() {
+    const input = document.getElementById('aiInput');
+    const text = input.value.trim();
+    if (!text) return;
+    
+    addAiMessage('user', text);
+    input.value = '';
+    
+    const sendBtn = document.getElementById('aiSendBtn');
+    sendBtn.disabled = true;
+    
+    const messagesContainer = document.getElementById('aiMessages');
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'ai-message bot';
+    loadingDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Думаю...';
+    messagesContainer.appendChild(loadingDiv);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    
+    try {
+        // Собираем историю для контекста
+        const history = aiMessages.map(m => 
+            `${m.role === 'bot' ? 'Assistant' : 'User'}: ${m.text}`
+        ).join('\n');
+        
+        const prompt = `Ты — Flype AI, дружелюбный ассистент мессенджера Flype. Отвечай на русском языке, если пользователь пишет по-русски. Будь краток и по делу.\n\n${history}\nUser: ${text}`;
+        
+        const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(prompt)}`, {
+            method: 'GET',
+            headers: { 'Accept': 'text/plain' }
+        });
+        
+        const reply = await res.text();
+        loadingDiv.remove();
+        
+        if (reply && reply.length > 0) {
+            addAiMessage('bot', reply);
+        } else {
+            addAiMessage('bot', '❌ Пустой ответ от сервера');
+            Sound.error();
+        }
+    } catch (err) {
+        loadingDiv.remove();
+        addAiMessage('bot', '❌ Ошибка сети: ' + err.message);
+        Sound.error();
+    }
+    
+    sendBtn.disabled = false;
 }
 function addAiMessage(role, text) {
 const container = document.getElementById('aiMessages');
@@ -2916,32 +2901,6 @@ document.querySelectorAll('.theme-swatch').forEach(s => s.classList.remove('sele
 this.classList.add('selected');
 };
 });
-
-const keyInput = document.getElementById('aiApiKeyInput');
-const keyStatus = document.getElementById('aiKeyStatus');
-if (keyInput) {
-const saved = localStorage.getItem('flype_ai_key') || '';
-if (saved) {
-keyInput.placeholder = '••••••••••••••••••••';
-keyStatus.innerHTML = '<i class="fas fa-check-circle" style="color:var(--success);"></i> Ключ сохранён';
-}
-}
-document.getElementById('saveAiKeyBtn').onclick = () => {
-const val = keyInput.value.trim();
-if (!val) { showToast('Ошибка', 'Введите ключ', 'fa-exclamation-circle'); return; }
-localStorage.setItem('flype_ai_key', val);
-keyInput.value = '';
-keyInput.placeholder = '••••••••••••••••••••';
-keyStatus.innerHTML = '<i class="fas fa-check-circle" style="color:var(--success);"></i> Ключ сохранён';
-showToast('Сохранено', 'Ключ в localStorage', 'fa-key', 2500);
-};
-document.getElementById('clearAiKeyBtn').onclick = () => {
-if (!confirm('Удалить ключ?')) return;
-localStorage.removeItem('flype_ai_key');
-keyInput.value = '';
-keyInput.placeholder = 'sk-or-v1-...';
-keyStatus.innerHTML = '<i class="fas fa-times-circle" style="color:var(--danger);"></i> Ключ удалён';
-};
 
 const saveBtn = document.getElementById('settingsSave');
 if (saveBtn) {
