@@ -8,7 +8,6 @@
 <link rel="apple-touch-icon" href="favicon.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
-/* ========== БАЗОВЫЕ ПЕРЕМЕННЫЕ ========== */
 :root{--accent:#00AFF0;--accent-hover:#0098D6;--accent-darker:#0078A8;--accent-light:#E5F6FD;--accent-hover-light:#D4F0FB;--accent-border:#B8E4F5;--accent-shadow:rgba(0,175,240,0.35);--white:#FFFFFF;--bg:#F0F2F5;--chat-bg:#FFFFFF;--panel-bg:#FFFFFF;--border:#D3D9DE;--border-light:#E4E9EC;--text:#1C1C1C;--text-secondary:#6E7B8B;--text-muted:#9AAAB8;--text-blue:#0078D4;--danger:#D93025;--success:#34A853;--online:#7FBA00;--radius:4px;--radius-lg:6px;--shadow:0 1px 2px rgba(0,0,0,0.08);--shadow-lg:0 4px 12px rgba(0,0,0,0.15);--font:'Segoe UI','Helvetica Neue',Arial,sans-serif;}
 body.theme-green{--accent:#25D366;--accent-hover:#1EBE5D;--accent-darker:#128C7E;--accent-light:#E7F9EE;--accent-hover-light:#D5F3E1;--accent-border:#B5E9C8;--accent-shadow:rgba(37,211,102,0.35);--text-blue:#128C7E;}
 body.theme-red{--accent:#E53935;--accent-hover:#C62828;--accent-darker:#B71C1C;--accent-light:#FFEBEE;--accent-hover-light:#FFCDD2;--accent-border:#FFB3B3;--accent-shadow:rgba(229,57,53,0.35);--text-blue:#C62828;}
@@ -115,6 +114,12 @@ body.dark .ai-suggestion{background:#23272D!important;border-color:#2A2F36!impor
 body.dark .ai-suggestion:hover{background:#2A2F36!important;border-color:var(--accent)!important;color:var(--accent)!important;}
 body.dark .weather-detail .value{color:#FFFFFF!important;}
 body.dark .weather-detail .label{color:#B8BDC6!important;}
+body.dark .game-cell{background:#23272D!important;border-color:#2A2F36!important;color:#FFFFFF!important;}
+body.dark .game-cell:hover{background:#2A2F36!important;}
+body.dark .news-item{background:#23272D!important;border-color:#2A2F36!important;}
+body.dark .news-item:hover{border-color:var(--accent)!important;}
+body.dark .news-item .news-title{color:#FFFFFF!important;}
+body.dark .news-item .news-meta{color:#B8BDC6!important;}
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh;height:100dvh;overflow:hidden;font-size:13px;-webkit-font-smoothing:antialiased;transition:background 0.3s,color 0.3s;}
 .screen{display:none;flex-direction:column;height:100vh;height:100dvh;}
@@ -129,690 +134,148 @@ html,body{font-family:var(--font);background:var(--bg);color:var(--text);height:
 .btn:disabled{opacity:0.5;cursor:not-allowed;}
 body.theme-white:not(.theme-oldflype) .btn{color:#FFFFFF!important;}
 
-/* ========== НОВАЯ НАВИГАЦИЯ (Super App) ========== */
-.app-nav{
-  width:64px;
-  min-width:64px;
-  background:var(--white);
-  border-right:1px solid var(--border);
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  padding:12px 0;
-  gap:4px;
-  overflow-y:auto;
-  z-index:50;
-  flex-shrink:0;
-}
+.app-nav{width:64px;min-width:64px;background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:4px;overflow-y:auto;z-index:50;flex-shrink:0;}
 .app-nav::-webkit-scrollbar{width:0;}
-.nav-item{
-  width:48px;
-  height:48px;
-  border-radius:12px;
-  border:none;
-  background:transparent;
-  color:var(--text-secondary);
-  font-size:18px;
-  cursor:pointer;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  transition:all 0.2s ease;
-  position:relative;
-  flex-shrink:0;
-}
-.nav-item:hover{
-  background:var(--accent-light);
-  color:var(--accent);
-  transform:scale(1.05);
-}
-.nav-item.active{
-  background:var(--accent);
-  color:#fff;
-  box-shadow:0 4px 12px var(--accent-shadow);
-}
-.nav-item.active::before{
-  content:'';
-  position:absolute;
-  left:-12px;
-  top:50%;
-  transform:translateY(-50%);
-  width:3px;
-  height:24px;
-  background:var(--accent);
-  border-radius:0 3px 3px 0;
-}
-.nav-item .nav-badge{
-  position:absolute;
-  top:6px;
-  right:6px;
-  background:var(--danger);
-  color:#fff;
-  font-size:9px;
-  font-weight:700;
-  padding:1px 4px;
-  border-radius:8px;
-  min-width:14px;
-  text-align:center;
-}
+.nav-item{width:48px;height:48px;border-radius:12px;border:none;background:transparent;color:var(--text-secondary);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s ease;position:relative;flex-shrink:0;}
+.nav-item:hover{background:var(--accent-light);color:var(--accent);transform:scale(1.05);}
+.nav-item.active{background:var(--accent);color:#fff;box-shadow:0 4px 12px var(--accent-shadow);}
+.nav-item.active::before{content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);width:3px;height:24px;background:var(--accent);border-radius:0 3px 3px 0;}
+.nav-item .nav-badge{position:absolute;top:6px;right:6px;background:var(--danger);color:#fff;font-size:9px;font-weight:700;padding:1px 4px;border-radius:8px;min-width:14px;text-align:center;}
 .nav-spacer{flex:1;}
-.nav-divider{
-  width:32px;
-  height:1px;
-  background:var(--border-light);
-  margin:6px 0;
-}
+.nav-divider{width:32px;height:1px;background:var(--border-light);margin:6px 0;}
 
-/* ========== СЕКЦИИ (разделы приложения) ========== */
-.app-section{
-  display:none;
-  flex:1;
-  overflow:hidden;
-  position:relative;
-}
-.app-section.active{
-  display:flex;
-  animation:sectionFade 0.3s ease;
-}
-@keyframes sectionFade{
-  from{opacity:0;transform:translateY(10px);}
-  to{opacity:1;transform:translateY(0);}
-}
+.app-section{display:none;flex:1;overflow:hidden;position:relative;}
+.app-section.active{display:flex;animation:sectionFade 0.3s ease;}
+@keyframes sectionFade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
 
-/* ========== ДОМАШНИЙ ЭКРАН ========== */
-.home-screen{
-  flex:1;
-  overflow-y:auto;
-  padding:20px;
-  background:var(--bg);
-}
+.home-screen{flex:1;overflow-y:auto;padding:20px;background:var(--bg);}
 .home-screen::-webkit-scrollbar{width:6px;}
 .home-screen::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
-.home-header{
-  margin-bottom:20px;
-}
-.home-header h1{
-  font-size:24px;
-  font-weight:600;
-  color:var(--text);
-  margin-bottom:4px;
-}
-.home-header .greeting{
-  font-size:14px;
-  color:var(--text-secondary);
-}
-.widgets-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-  gap:16px;
-  margin-bottom:20px;
-}
-.widget{
-  background:var(--white);
-  border:1px solid var(--border-light);
-  border-radius:12px;
-  padding:18px;
-  box-shadow:var(--shadow);
-  transition:transform 0.2s,box-shadow 0.2s;
-}
-.widget:hover{
-  transform:translateY(-2px);
-  box-shadow:var(--shadow-lg);
-}
-.widget-header{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-bottom:12px;
-}
-.widget-header h3{
-  font-size:14px;
-  font-weight:600;
-  color:var(--text);
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-.widget-header h3 i{
-  color:var(--accent);
-  font-size:16px;
-}
-.widget-subtitle{
-  font-size:11px;
-  color:var(--text-muted);
-  text-transform:uppercase;
-  letter-spacing:0.5px;
-}
-.widget-large{
-  grid-column:span 2;
-}
-@media (max-width:700px){
-  .widget-large{grid-column:span 1;}
-}
+.home-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:20px;}
+.home-header-left h1{font-size:24px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.home-header-left .greeting{font-size:14px;color:var(--text-secondary);}
+.home-clock{font-size:32px;font-weight:300;color:var(--accent);font-family:'Courier New',monospace;line-height:1;}
+.widgets-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:20px;}
+.widget{background:var(--white);border:1px solid var(--border-light);border-radius:12px;padding:18px;box-shadow:var(--shadow);transition:transform 0.2s,box-shadow 0.2s;}
+.widget:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);}
+.widget-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.widget-header h3{font-size:14px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px;}
+.widget-header h3 i{color:var(--accent);font-size:16px;}
+.widget-subtitle{font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;}
+.widget-large{grid-column:span 2;}
+@media (max-width:700px){.widget-large{grid-column:span 1;}}
 
-/* Виджет погоды */
-.weather-main{
-  display:flex;
-  align-items:center;
-  gap:16px;
-  margin-bottom:12px;
-}
-.weather-icon{
-  font-size:48px;
-  color:var(--accent);
-}
-.weather-temp{
-  font-size:42px;
-  font-weight:300;
-  color:var(--text);
-  line-height:1;
-}
-.weather-desc{
-  font-size:14px;
-  color:var(--text-secondary);
-  text-transform:capitalize;
-  margin-bottom:12px;
-}
-.weather-details{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-  padding-top:12px;
-  border-top:1px solid var(--border-light);
-}
-.weather-detail{
-  text-align:center;
-}
-.weather-detail .label{
-  font-size:10px;
-  color:var(--text-muted);
-  text-transform:uppercase;
-  margin-bottom:2px;
-}
-.weather-detail .value{
-  font-size:14px;
-  font-weight:600;
-  color:var(--text);
-}
-.weather-loading{
-  text-align:center;
-  padding:20px;
-  color:var(--text-muted);
-}
+.weather-main{display:flex;align-items:center;gap:16px;margin-bottom:12px;}
+.weather-icon{font-size:48px;color:var(--accent);}
+.weather-temp{font-size:42px;font-weight:300;color:var(--text);line-height:1;}
+.weather-desc{font-size:14px;color:var(--text-secondary);text-transform:capitalize;margin-bottom:12px;}
+.weather-details{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-top:12px;border-top:1px solid var(--border-light);}
+.weather-detail{text-align:center;}
+.weather-detail .label{font-size:10px;color:var(--text-muted);text-transform:uppercase;margin-bottom:2px;}
+.weather-detail .value{font-size:14px;font-weight:600;color:var(--text);}
+.weather-loading{text-align:center;padding:20px;color:var(--text-muted);}
 
-/* Виджет напоминаний */
-.reminders-list{
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  max-height:280px;
-  overflow-y:auto;
-}
+.reminders-list{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;}
 .reminders-list::-webkit-scrollbar{width:4px;}
 .reminders-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
-.reminder-item{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:10px 12px;
-  background:var(--bg);
-  border:1px solid var(--border-light);
-  border-radius:8px;
-  transition:all 0.15s;
-}
-.reminder-item:hover{
-  border-color:var(--accent);
-  background:var(--accent-light);
-}
-.reminder-item.done{
-  opacity:0.5;
-}
-.reminder-item.done .reminder-text{
-  text-decoration:line-through;
-}
-.reminder-check{
-  width:18px;
-  height:18px;
-  border:2px solid var(--border);
-  border-radius:50%;
-  cursor:pointer;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-shrink:0;
-  transition:all 0.15s;
-}
-.reminder-check:hover{
-  border-color:var(--accent);
-}
-.reminder-item.done .reminder-check{
-  background:var(--accent);
-  border-color:var(--accent);
-  color:#fff;
-}
-.reminder-check i{
-  font-size:10px;
-  opacity:0;
-}
-.reminder-item.done .reminder-check i{
-  opacity:1;
-}
-.reminder-content{
-  flex:1;
-  min-width:0;
-}
-.reminder-text{
-  font-size:13px;
-  color:var(--text);
-  margin-bottom:2px;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.reminder-time{
-  font-size:11px;
-  color:var(--text-muted);
-}
-.reminder-delete{
-  width:24px;
-  height:24px;
-  border:none;
-  background:transparent;
-  color:var(--text-muted);
-  cursor:pointer;
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:12px;
-  flex-shrink:0;
-}
-.reminder-delete:hover{
-  background:var(--danger);
-  color:#fff;
-}
-.reminder-add{
-  display:flex;
-  gap:8px;
-  margin-top:12px;
-  padding-top:12px;
-  border-top:1px solid var(--border-light);
-}
-.reminder-add input{
-  flex:1;
-  padding:8px 12px;
-  border:1px solid var(--border);
-  border-radius:6px;
-  font-family:var(--font);
-  font-size:13px;
-  background:var(--white);
-  color:var(--text);
-  outline:none;
-}
-.reminder-add input:focus{
-  border-color:var(--accent);
-}
-.reminder-add input[type="datetime-local"]{
-  flex:0 0 auto;
-  width:140px;
-}
-.reminder-empty{
-  text-align:center;
-  padding:20px;
-  color:var(--text-muted);
-  font-size:13px;
-}
+.reminder-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--border-light);border-radius:8px;transition:all 0.15s;}
+.reminder-item:hover{border-color:var(--accent);background:var(--accent-light);}
+.reminder-item.done{opacity:0.5;}
+.reminder-item.done .reminder-text{text-decoration:line-through;}
+.reminder-check{width:18px;height:18px;border:2px solid var(--border);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;}
+.reminder-check:hover{border-color:var(--accent);}
+.reminder-item.done .reminder-check{background:var(--accent);border-color:var(--accent);color:#fff;}
+.reminder-check i{font-size:10px;opacity:0;}
+.reminder-item.done .reminder-check i{opacity:1;}
+.reminder-content{flex:1;min-width:0;}
+.reminder-text{font-size:13px;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.reminder-time{font-size:11px;color:var(--text-muted);}
+.reminder-delete{width:24px;height:24px;border:none;background:transparent;color:var(--text-muted);cursor:pointer;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;}
+.reminder-delete:hover{background:var(--danger);color:#fff;}
+.reminder-add{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-light);}
+.reminder-add input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:var(--font);font-size:13px;background:var(--white);color:var(--text);outline:none;}
+.reminder-add input:focus{border-color:var(--accent);}
+.reminder-add input[type="datetime-local"]{flex:0 0 auto;width:140px;}
+.reminder-empty{text-align:center;padding:20px;color:var(--text-muted);font-size:13px;}
 
-/* Виджет быстрых действий */
-.quick-actions{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:10px;
-}
-.quick-action{
-  padding:14px;
-  background:var(--bg);
-  border:1px solid var(--border-light);
-  border-radius:10px;
-  cursor:pointer;
-  transition:all 0.15s;
-  text-align:center;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:6px;
-}
-.quick-action:hover{
-  border-color:var(--accent);
-  background:var(--accent-light);
-  transform:translateY(-2px);
-}
-.quick-action i{
-  font-size:22px;
-  color:var(--accent);
-}
-.quick-action span{
-  font-size:12px;
-  font-weight:500;
-  color:var(--text);
-}
+.quick-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.quick-action{padding:14px;background:var(--bg);border:1px solid var(--border-light);border-radius:10px;cursor:pointer;transition:all 0.15s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.quick-action:hover{border-color:var(--accent);background:var(--accent-light);transform:translateY(-2px);}
+.quick-action i{font-size:22px;color:var(--accent);}
+.quick-action span{font-size:12px;font-weight:500;color:var(--text);}
 
-/* ========== СТРАНИЦЫ МОДУЛЕЙ ========== */
-.module-page{
-  flex:1;
-  overflow-y:auto;
-  padding:24px;
-  background:var(--bg);
-}
+.news-item{display:block;text-decoration:none;color:inherit;padding:10px;border:1px solid var(--border-light);border-radius:8px;transition:all 0.15s;margin-bottom:8px;}
+.news-item:hover{border-color:var(--accent);background:var(--accent-light);}
+.news-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px;}
+.news-meta{font-size:11px;color:var(--text-muted);}
+
+.module-page{flex:1;overflow-y:auto;padding:24px;background:var(--bg);}
 .module-page::-webkit-scrollbar{width:6px;}
 .module-page::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
-.module-header{
-  margin-bottom:20px;
-}
-.module-header h1{
-  font-size:24px;
-  font-weight:600;
-  color:var(--text);
-  margin-bottom:4px;
-  display:flex;
-  align-items:center;
-  gap:10px;
-}
-.module-header h1 i{
-  color:var(--accent);
-}
-.module-header p{
-  font-size:14px;
-  color:var(--text-secondary);
-}
-.module-card{
-  background:var(--white);
-  border:1px solid var(--border-light);
-  border-radius:12px;
-  padding:20px;
-  margin-bottom:16px;
-  box-shadow:var(--shadow);
-}
-.module-card h3{
-  font-size:16px;
-  font-weight:600;
-  color:var(--text);
-  margin-bottom:14px;
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-.module-card h3 i{
-  color:var(--accent);
-}
+.module-header{margin-bottom:20px;}
+.module-header h1{font-size:24px;font-weight:600;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:10px;}
+.module-header h1 i{color:var(--accent);}
+.module-header p{font-size:14px;color:var(--text-secondary);}
+.module-card{background:var(--white);border:1px solid var(--border-light);border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow);}
+.module-card h3{font-size:16px;font-weight:600;color:var(--text);margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.module-card h3 i{color:var(--accent);}
 
-/* Переводчик */
-.translator-box{
-  display:grid;
-  grid-template-columns:1fr auto 1fr;
-  gap:12px;
-  align-items:start;
-}
-@media (max-width:700px){
-  .translator-box{
-    grid-template-columns:1fr;
-  }
-}
-.translator-side{
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-}
-.translator-side select{
-  padding:8px 12px;
-  border:1px solid var(--border);
-  border-radius:6px;
-  font-family:var(--font);
-  font-size:13px;
-  background:var(--white);
-  color:var(--text);
-  outline:none;
-  cursor:pointer;
-}
-.translator-side select:focus{
-  border-color:var(--accent);
-}
-.translator-side textarea{
-  width:100%;
-  min-height:140px;
-  padding:12px;
-  border:1px solid var(--border);
-  border-radius:8px;
-  font-family:var(--font);
-  font-size:14px;
-  resize:vertical;
-  background:var(--white);
-  color:var(--text);
-  outline:none;
-  line-height:1.5;
-}
-.translator-side textarea:focus{
-  border-color:var(--accent);
-}
-.translator-output{
-  width:100%;
-  min-height:140px;
-  padding:12px;
-  border:1px solid var(--border);
-  border-radius:8px;
-  font-family:var(--font);
-  font-size:14px;
-  background:var(--bg);
-  color:var(--text);
-  line-height:1.5;
-  overflow-y:auto;
-}
-.translator-swap{
-  width:40px;
-  height:40px;
-  border-radius:50%;
-  border:1px solid var(--border);
-  background:var(--white);
-  color:var(--accent);
-  cursor:pointer;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  font-size:16px;
-  transition:all 0.2s;
-  align-self:center;
-}
-.translator-swap:hover{
-  background:var(--accent);
-  color:#fff;
-  transform:rotate(180deg);
-}
-.translator-actions{
-  display:flex;
-  gap:8px;
-  margin-top:12px;
-  justify-content:flex-end;
-}
+.translator-box{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start;}
+@media (max-width:700px){.translator-box{grid-template-columns:1fr;}}
+.translator-side{display:flex;flex-direction:column;gap:8px;}
+.translator-side select{padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:var(--font);font-size:13px;background:var(--white);color:var(--text);outline:none;cursor:pointer;}
+.translator-side select:focus{border-color:var(--accent);}
+.translator-side textarea{width:100%;min-height:140px;padding:12px;border:1px solid var(--border);border-radius:8px;font-family:var(--font);font-size:14px;resize:vertical;background:var(--white);color:var(--text);outline:none;line-height:1.5;}
+.translator-side textarea:focus{border-color:var(--accent);}
+.translator-output{width:100%;min-height:140px;padding:12px;border:1px solid var(--border);border-radius:8px;font-family:var(--font);font-size:14px;background:var(--bg);color:var(--text);line-height:1.5;overflow-y:auto;}
+.translator-swap{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--white);color:var(--accent);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all 0.2s;align-self:center;}
+.translator-swap:hover{background:var(--accent);color:#fff;transform:rotate(180deg);}
+.translator-actions{display:flex;gap:8px;margin-top:12px;justify-content:flex-end;}
 
-/* ИИ чат */
-.ai-chat-container{
-  display:flex;
-  flex-direction:column;
-  height:calc(100vh - 180px);
-  background:var(--white);
-  border:1px solid var(--border-light);
-  border-radius:12px;
-  overflow:hidden;
-}
-.ai-messages{
-  flex:1;
-  overflow-y:auto;
-  padding:16px;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
-}
+.ai-chat-container{display:flex;flex-direction:column;height:calc(100vh - 180px);background:var(--white);border:1px solid var(--border-light);border-radius:12px;overflow:hidden;}
+.ai-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;}
 .ai-messages::-webkit-scrollbar{width:6px;}
 .ai-messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
-.ai-message{
-  max-width:80%;
-  padding:10px 14px;
-  border-radius:12px;
-  font-size:14px;
-  line-height:1.5;
-  animation:messageEnterLeft 0.3s ease;
-}
-.ai-message.user{
-  align-self:flex-end;
-  background:var(--accent);
-  color:#fff;
-  border-bottom-right-radius:4px;
-}
-.ai-message.bot{
-  align-self:flex-start;
-  background:var(--bg);
-  color:var(--text);
-  border-bottom-left-radius:4px;
-}
-.ai-message.bot pre{
-  background:var(--white);
-  padding:10px;
-  border-radius:6px;
-  overflow-x:auto;
-  margin:8px 0;
-  font-size:12px;
-}
-.ai-message.bot code{
-  font-family:'Courier New',monospace;
-  font-size:12px;
-}
-.ai-input-area{
-  display:flex;
-  gap:8px;
-  padding:12px;
-  border-top:1px solid var(--border-light);
-  background:var(--white);
-}
-.ai-input-area textarea{
-  flex:1;
-  padding:10px 14px;
-  border:1px solid var(--border);
-  border-radius:20px;
-  font-family:var(--font);
-  font-size:14px;
-  resize:none;
-  outline:none;
-  background:var(--white);
-  color:var(--text);
-  max-height:120px;
-  min-height:40px;
-}
-.ai-input-area textarea:focus{
-  border-color:var(--accent);
-}
-.ai-input-area button{
-  width:40px;
-  height:40px;
-  border-radius:50%;
-  border:none;
-  background:var(--accent);
-  color:#fff;
-  cursor:pointer;
-  font-size:16px;
-  transition:all 0.15s;
-}
-.ai-input-area button:hover{
-  background:var(--accent-hover);
-  transform:scale(1.05);
-}
-.ai-input-area button:disabled{
-  opacity:0.5;
-  cursor:not-allowed;
-}
-.ai-welcome{
-  text-align:center;
-  padding:40px 20px;
-  color:var(--text-secondary);
-}
-.ai-welcome i{
-  font-size:48px;
-  color:var(--accent);
-  margin-bottom:12px;
-}
-.ai-welcome h2{
-  font-size:20px;
-  font-weight:600;
-  color:var(--text);
-  margin-bottom:8px;
-}
-.ai-suggestions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  justify-content:center;
-  margin-top:16px;
-}
-.ai-suggestion{
-  padding:8px 14px;
-  background:var(--bg);
-  border:1px solid var(--border-light);
-  border-radius:16px;
-  font-size:12px;
-  color:var(--text);
-  cursor:pointer;
-  transition:all 0.15s;
-}
-.ai-suggestion:hover{
-  border-color:var(--accent);
-  background:var(--accent-light);
-  color:var(--accent);
-}
+.ai-message{max-width:80%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.5;animation:messageEnterLeft 0.3s ease;}
+.ai-message.user{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px;}
+.ai-message.bot{align-self:flex-start;background:var(--bg);color:var(--text);border-bottom-left-radius:4px;}
+.ai-message.bot pre{background:var(--white);padding:10px;border-radius:6px;overflow-x:auto;margin:8px 0;font-size:12px;}
+.ai-message.bot code{font-family:'Courier New',monospace;font-size:12px;}
+.ai-input-area{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border-light);background:var(--white);}
+.ai-input-area textarea{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:20px;font-family:var(--font);font-size:14px;resize:none;outline:none;background:var(--white);color:var(--text);max-height:120px;min-height:40px;}
+.ai-input-area textarea:focus{border-color:var(--accent);}
+.ai-input-area button{width:40px;height:40px;border-radius:50%;border:none;background:var(--accent);color:#fff;cursor:pointer;font-size:16px;transition:all 0.15s;}
+.ai-input-area button:hover{background:var(--accent-hover);transform:scale(1.05);}
+.ai-input-area button:disabled{opacity:0.5;cursor:not-allowed;}
+.ai-welcome{text-align:center;padding:40px 20px;color:var(--text-secondary);}
+.ai-welcome i{font-size:48px;color:var(--accent);margin-bottom:12px;}
+.ai-welcome h2{font-size:20px;font-weight:600;color:var(--text);margin-bottom:8px;}
+.ai-suggestions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px;}
+.ai-suggestion{padding:8px 14px;background:var(--bg);border:1px solid var(--border-light);border-radius:16px;font-size:12px;color:var(--text);cursor:pointer;transition:all 0.15s;}
+.ai-suggestion:hover{border-color:var(--accent);background:var(--accent-light);color:var(--accent);}
 
-/* ========== МОБИЛЬНАЯ НАВИГАЦИЯ ========== */
+.games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+.game-cell{background:var(--white);border:1px solid var(--border-light);border-radius:12px;padding:20px;cursor:pointer;transition:all 0.2s;text-align:center;}
+.game-cell:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--accent);}
+.game-cell i{font-size:42px;color:var(--accent);margin-bottom:12px;}
+.game-cell h4{font-size:16px;font-weight:600;color:var(--text);margin-bottom:6px;}
+.game-cell p{font-size:12px;color:var(--text-secondary);}
+.game-area{margin-top:20px;}
+.game-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.game-header h3{margin:0;font-size:18px;}
+
 @media (max-width:900px){
-  .app-nav{
-    width:100%;
-    min-width:100%;
-    height:60px;
-    flex-direction:row;
-    border-right:none;
-    border-top:1px solid var(--border);
-    padding:0 8px;
-    order:10;
-    position:fixed;
-    bottom:0;
-    left:0;
-    right:0;
-    background:var(--white);
-    z-index:100;
-    justify-content:space-around;
-  }
-  .nav-item{
-    width:44px;
-    height:44px;
-    font-size:16px;
-  }
-  .nav-item.active::before{
-    left:50%;
-    top:-4px;
-    transform:translateX(-50%);
-    width:24px;
-    height:3px;
-    border-radius:0 0 3px 3px;
-  }
-  .nav-spacer,.nav-divider{display:none;}
-  .main-body{
-    padding-bottom:60px;
-  }
-  .home-screen,.module-page{
-    padding-bottom:80px;
-  }
-  .widget-large{
-    grid-column:span 1;
-  }
+.app-nav{width:100%;min-width:100%;height:60px;flex-direction:row;border-right:none;border-top:1px solid var(--border);padding:0 8px;order:10;position:fixed;bottom:0;left:0;right:0;background:var(--white);z-index:100;justify-content:space-around;}
+.nav-item{width:44px;height:44px;font-size:16px;}
+.nav-item.active::before{left:50%;top:-4px;transform:translateX(-50%);width:24px;height:3px;border-radius:0 0 3px 3px;}
+.nav-spacer,.nav-divider{display:none;}
+.main-body{padding-bottom:60px;}
+.home-screen,.module-page{padding-bottom:80px;}
+.widget-large{grid-column:span 1;}
+.home-header{flex-direction:column-reverse;}
+.home-clock{font-size:24px;align-self:flex-start;}
 }
 
-/* ========== СТАРЫЕ СТИЛИ (сохранены) ========== */
 #authScreen{justify-content:center;align-items:center;background:linear-gradient(135deg,var(--accent) 0%,var(--accent-hover) 100%);padding:20px;overflow-y:auto;}
 .auth-card{background:var(--white);border-radius:8px;padding:40px 36px;width:100%;max-width:420px;box-shadow:var(--shadow-lg);margin:auto;}
 .auth-logo{text-align:center;margin-bottom:6px;}
@@ -1053,6 +516,11 @@ input:checked+.slider:before{transform:translateX(18px);}
 .emoji-picker{width:calc(100vw - 24px);right:12px;left:12px;max-height:280px;}
 .voice-recording-box{padding:20px 24px;min-width:220px;}
 .voice-recording-time{font-size:26px;}
+.reminder-add{flex-wrap:wrap;}
+.reminder-add input[type="datetime-local"]{width:100%;}
+.translator-actions{flex-wrap:wrap;}
+.translator-actions .btn{flex:1;min-width:120px;}
+#settingsDeleteProfileBtn{width:100%;}
 }
 @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
 @keyframes fadeOutRight{to{opacity:0;transform:translateX(40px);}}
@@ -1141,7 +609,7 @@ body.dark .voice-recording-cancel:hover{background:#23272D;}
 <div class="auth-card" style="text-align:center;max-width:480px;">
 <div style="font-size:64px;color:var(--accent);margin-bottom:20px;"><i class="fas fa-tools" style="animation:avatarBreathe 3s ease-in-out infinite;"></i></div>
 <h1 style="font-size:24px;font-weight:600;color:var(--text);margin-bottom:12px;">Ведутся технические работы</h1>
-<p style="font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:20px;">Извините, Flype пока недоступен. Мы скоро вернёмся — приносим извинения за неудобства.</p>
+<p style="font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:20px;">Извините, Flype пока недоступен. Мы скоро вернёмся.</p>
 <div id="maintenanceMessage" style="font-size:13px;color:var(--text-muted);font-style:italic;padding:10px;background:var(--bg);border-radius:var(--radius);margin-bottom:20px;"></div>
 <div style="font-size:11px;color:var(--text-muted);">© 2026 Flype. Все права защищены.</div>
 </div>
@@ -1171,99 +639,57 @@ body.dark .voice-recording-cancel:hover{background:#23272D;}
 </div>
 </div>
 
-<!-- ========== ГЛАВНЫЙ ЭКРАН С НАВИГАЦИЕЙ ========== -->
 <div id="mainScreen" class="screen">
 <div class="main-body">
 
-<!-- НОВАЯ НАВИГАЦИЯ (Super App) -->
 <nav class="app-nav" id="appNav">
-<button class="nav-item active" data-section="home" title="Домой">
-<i class="fas fa-home"></i>
-</button>
-<button class="nav-item" data-section="chats" title="Чаты">
-<i class="fas fa-comment-dots"></i>
-<span class="nav-badge" id="navChatsBadge" style="display:none;">0</span>
-</button>
-<button class="nav-item" data-section="weather" title="Погода">
-<i class="fas fa-cloud-sun"></i>
-</button>
-<button class="nav-item" data-section="reminders" title="Напоминания">
-<i class="fas fa-bell"></i>
-<span class="nav-badge" id="navRemindersBadge" style="display:none;">0</span>
-</button>
-<button class="nav-item" data-section="translator" title="Переводчик">
-<i class="fas fa-language"></i>
-</button>
-<button class="nav-item" data-section="ai" title="ИИ Ассистент">
-<i class="fas fa-robot"></i>
-</button>
+<button class="nav-item active" data-section="home" title="Домой"><i class="fas fa-home"></i></button>
+<button class="nav-item" data-section="chats" title="Чаты"><i class="fas fa-comment-dots"></i><span class="nav-badge" id="navChatsBadge" style="display:none;">0</span></button>
+<button class="nav-item" data-section="weather" title="Погода"><i class="fas fa-cloud-sun"></i></button>
+<button class="nav-item" data-section="reminders" title="Напоминания"><i class="fas fa-bell"></i><span class="nav-badge" id="navRemindersBadge" style="display:none;">0</span></button>
+<button class="nav-item" data-section="translator" title="Переводчик"><i class="fas fa-language"></i></button>
+<button class="nav-item" data-section="games" title="Мини-игры"><i class="fas fa-gamepad"></i></button>
+<button class="nav-item" data-section="ai" title="ИИ Ассистент"><i class="fas fa-robot"></i></button>
 <div class="nav-spacer"></div>
 <div class="nav-divider"></div>
-<button class="nav-item" data-section="settings" title="Настройки">
-<i class="fas fa-cog"></i>
-</button>
+<button class="nav-item" data-section="settings" title="Настройки"><i class="fas fa-cog"></i></button>
 </nav>
 
-<!-- СЕКЦИЯ: ДОМОЙ -->
 <section class="app-section active" id="section-home">
 <div class="home-screen">
 <div class="home-header">
+<div class="home-header-left">
 <h1 id="homeGreeting">Добро пожаловать!</h1>
 <div class="greeting" id="homeDate">—</div>
 </div>
+<div class="home-clock" id="homeClock">--:--:--</div>
+</div>
 <div class="widgets-grid">
-<!-- Виджет погоды -->
 <div class="widget widget-large">
-<div class="widget-header">
-<h3><i class="fas fa-cloud-sun"></i> Погода</h3>
-<span class="widget-subtitle" id="weatherLocation">Определение...</span>
+<div class="widget-header"><h3><i class="fas fa-cloud-sun"></i> Погода</h3><span class="widget-subtitle" id="weatherLocation">Определение...</span></div>
+<div id="weatherContent"><div class="weather-loading"><i class="fas fa-spinner fa-spin"></i> Загрузка...</div></div>
 </div>
-<div id="weatherContent">
-<div class="weather-loading"><i class="fas fa-spinner fa-spin"></i> Загрузка...</div>
-</div>
-</div>
-
-<!-- Виджет напоминаний -->
 <div class="widget">
-<div class="widget-header">
-<h3><i class="fas fa-bell"></i> Напоминания</h3>
-<span class="widget-subtitle" id="remindersCount">0 активных</span>
+<div class="widget-header"><h3><i class="fas fa-bell"></i> Напоминания</h3><span class="widget-subtitle" id="remindersCount">0 активных</span></div>
+<div class="reminders-list" id="homeRemindersList"><div class="reminder-empty">Нет напоминаний</div></div>
 </div>
-<div class="reminders-list" id="homeRemindersList">
-<div class="reminder-empty">Нет напоминаний</div>
-</div>
-</div>
-
-<!-- Быстрые действия -->
 <div class="widget">
-<div class="widget-header">
-<h3><i class="fas fa-bolt"></i> Быстрые действия</h3>
-<span class="widget-subtitle">Сервисы</span>
-</div>
+<div class="widget-header"><h3><i class="fas fa-bolt"></i> Быстрые действия</h3><span class="widget-subtitle">Сервисы</span></div>
 <div class="quick-actions">
-<div class="quick-action" onclick="switchSection('translator')">
-<i class="fas fa-language"></i>
-<span>Переводчик</span>
-</div>
-<div class="quick-action" onclick="switchSection('ai')">
-<i class="fas fa-robot"></i>
-<span>ИИ Ассистент</span>
-</div>
-<div class="quick-action" onclick="window.open('https://mail.google.com','_blank')">
-<i class="fas fa-envelope"></i>
-<span>Gmail</span>
-</div>
-<div class="quick-action" onclick="switchSection('weather')">
-<i class="fas fa-cloud-sun"></i>
-<span>Погода</span>
+<div class="quick-action" onclick="switchSection('translator')"><i class="fas fa-language"></i><span>Переводчик</span></div>
+<div class="quick-action" onclick="switchSection('ai')"><i class="fas fa-robot"></i><span>ИИ Ассистент</span></div>
+<div class="quick-action" onclick="switchSection('games')"><i class="fas fa-gamepad"></i><span>Мини-игры</span></div>
+<div class="quick-action" onclick="switchSection('weather')"><i class="fas fa-cloud-sun"></i><span>Погода</span></div>
 </div>
 </div>
+<div class="widget widget-large" style="grid-column:1/-1;">
+<div class="widget-header"><h3><i class="fas fa-newspaper"></i> Новости</h3><span class="widget-subtitle">Последние 24 часа</span></div>
+<div id="newsContent"><div class="weather-loading"><i class="fas fa-spinner fa-spin"></i> Загрузка новостей...</div></div>
 </div>
 </div>
 </div>
 </section>
 
-<!-- СЕКЦИЯ: ЧАТЫ (старый функционал) -->
 <section class="app-section" id="section-chats">
 <aside class="sidebar" id="sidebar">
 <div class="sidebar-profile" id="sidebarProfileBtn" title="Настройки профиля">
@@ -1345,28 +771,16 @@ body.dark .voice-recording-cancel:hover{background:#23272D;}
 </aside>
 </section>
 
-<!-- СЕКЦИЯ: ПОГОДА -->
 <section class="app-section" id="section-weather">
 <div class="module-page">
-<div class="module-header">
-<h1><i class="fas fa-cloud-sun"></i> Погода</h1>
-<p>Прогноз для вашего местоположения</p>
-</div>
-<div class="module-card">
-<div id="weatherFullContent">
-<div class="weather-loading"><i class="fas fa-spinner fa-spin"></i> Загрузка погоды...</div>
-</div>
-</div>
+<div class="module-header"><h1><i class="fas fa-cloud-sun"></i> Погода</h1><p>Прогноз для вашего местоположения</p></div>
+<div class="module-card"><div id="weatherFullContent"><div class="weather-loading"><i class="fas fa-spinner fa-spin"></i> Загрузка погоды...</div></div></div>
 </div>
 </section>
 
-<!-- СЕКЦИЯ: НАПОМИНАНИЯ -->
 <section class="app-section" id="section-reminders">
 <div class="module-page">
-<div class="module-header">
-<h1><i class="fas fa-bell"></i> Напоминания</h1>
-<p>Никогда не забывайте о важном</p>
-</div>
+<div class="module-header"><h1><i class="fas fa-bell"></i> Напоминания</h1><p>Никогда не забывайте о важном</p></div>
 <div class="module-card">
 <h3><i class="fas fa-plus-circle"></i> Новое напоминание</h3>
 <div class="reminder-add" style="border:none;padding:0;margin:0;">
@@ -1377,58 +791,26 @@ body.dark .voice-recording-cancel:hover{background:#23272D;}
 </div>
 <div class="module-card">
 <h3><i class="fas fa-list"></i> Список напоминаний</h3>
-<div class="reminders-list" id="fullRemindersList">
-<div class="reminder-empty">Нет напоминаний. Добавьте первое!</div>
-</div>
+<div class="reminders-list" id="fullRemindersList"><div class="reminder-empty">Нет напоминаний. Добавьте первое!</div></div>
 </div>
 </div>
 </section>
 
-<!-- СЕКЦИЯ: ПЕРЕВОДЧИК -->
 <section class="app-section" id="section-translator">
 <div class="module-page">
-<div class="module-header">
-<h1><i class="fas fa-language"></i> Переводчик</h1>
-<p>Быстрый перевод на 100+ языков</p>
-</div>
+<div class="module-header"><h1><i class="fas fa-language"></i> Переводчик</h1><p>Быстрый перевод на 100+ языков</p></div>
 <div class="module-card">
 <div class="translator-box">
 <div class="translator-side">
 <select id="translatorFrom">
-<option value="ru">🇷🇺 Русский</option>
-<option value="en">🇬🇧 English</option>
-<option value="es">🇪🇸 Español</option>
-<option value="fr">🇫🇷 Français</option>
-<option value="de">🇩🇪 Deutsch</option>
-<option value="it">🇮🇹 Italiano</option>
-<option value="pt">🇵🇹 Português</option>
-<option value="zh">🇨🇳 中文</option>
-<option value="ja">🇯🇵 日本語</option>
-<option value="ko">🇰🇷 한국어</option>
-<option value="ar">🇸🇦 العربية</option>
-<option value="tr">🇹🇷 Türkçe</option>
-<option value="uk">🇺🇦 Українська</option>
+<option value="ru">🇷🇺 Русский</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option><option value="pt">🇵🇹 Português</option><option value="zh">🇨🇳 中文</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option><option value="ar">🇸🇦 العربية</option><option value="tr">🇹🇷 Türkçe</option><option value="uk">🇺🇦 Українська</option>
 </select>
 <textarea id="translatorInput" placeholder="Введите текст для перевода..."></textarea>
 </div>
-<button class="translator-swap" id="translatorSwap" title="Поменять языки">
-<i class="fas fa-exchange-alt"></i>
-</button>
+<button class="translator-swap" id="translatorSwap" title="Поменять языки"><i class="fas fa-exchange-alt"></i></button>
 <div class="translator-side">
 <select id="translatorTo">
-<option value="en">🇬🇧 English</option>
-<option value="ru">🇷🇺 Русский</option>
-<option value="es">🇪🇸 Español</option>
-<option value="fr">🇫🇷 Français</option>
-<option value="de">🇩🇪 Deutsch</option>
-<option value="it">🇮🇹 Italiano</option>
-<option value="pt">🇵🇹 Português</option>
-<option value="zh">🇨🇳 中文</option>
-<option value="ja">🇯🇵 日本語</option>
-<option value="ko">🇰🇷 한국어</option>
-<option value="ar">🇸🇦 العربية</option>
-<option value="tr">🇹🇷 Türkçe</option>
-<option value="uk">🇺🇦 Українська</option>
+<option value="en">🇬🇧 English</option><option value="ru">🇷🇺 Русский</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option><option value="de">🇩🇪 Deutsch</option><option value="it">🇮🇹 Italiano</option><option value="pt">🇵🇹 Português</option><option value="zh">🇨🇳 中文</option><option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option><option value="ar">🇸🇦 العربية</option><option value="tr">🇹🇷 Türkçe</option><option value="uk">🇺🇦 Українська</option>
 </select>
 <div class="translator-output" id="translatorOutput">Перевод появится здесь...</div>
 </div>
@@ -1442,13 +824,30 @@ body.dark .voice-recording-cancel:hover{background:#23272D;}
 </div>
 </section>
 
-<!-- СЕКЦИЯ: ИИ -->
+<section class="app-section" id="section-games">
+<div class="module-page">
+<div class="module-header"><h1><i class="fas fa-gamepad"></i> Мини-игры</h1><p>Отдохни и развей мозг</p></div>
+<div class="games-grid" id="gamesGrid">
+<div class="game-cell" onclick="openGame('tictactoe')"><i class="fas fa-th"></i><h4>Крестики-нолики</h4><p>Классика против ИИ</p></div>
+<div class="game-cell" onclick="openGame('rps')"><i class="fas fa-hand-scissors"></i><h4>Камень-ножницы-бумага</h4><p>Быстрая игра с ИИ</p></div>
+<div class="game-cell" onclick="openGame('memory')"><i class="fas fa-brain"></i><h4>Мемори</h4><p>Найди все пары</p></div>
+<div class="game-cell" onclick="openGame('snake')"><i class="fas fa-worm"></i><h4>Змейка</h4><p>Классическая змейка</p></div>
+</div>
+<div id="gameArea" class="game-area" style="display:none;">
+<div class="module-card">
+<div class="game-header">
+<h3 id="gameTitle">Игра</h3>
+<button class="btn btn-secondary" onclick="closeGame()" style="padding:6px 12px;font-size:12px;"><i class="fas fa-arrow-left"></i> К играм</button>
+</div>
+<div id="gameContent"></div>
+</div>
+</div>
+</div>
+</section>
+
 <section class="app-section" id="section-ai">
 <div class="module-page">
-<div class="module-header">
-<h1><i class="fas fa-robot"></i> ИИ Ассистент</h1>
-<p>Powered by DeepSeek (работает в РФ)</p>
-</div>
+<div class="module-header"><h1><i class="fas fa-robot"></i> ИИ Ассистент</h1><p>Powered by OpenRouter • Qwen 2.5 72B</p></div>
 <div class="ai-chat-container">
 <div class="ai-messages" id="aiMessages">
 <div class="ai-welcome">
@@ -1459,7 +858,7 @@ body.dark .voice-recording-cancel:hover{background:#23272D;}
 <div class="ai-suggestion" data-prompt="Расскажи интересный факт о космосе">🚀 Факт о космосе</div>
 <div class="ai-suggestion" data-prompt="Напиши короткое стихотворение о дружбе">✍️ Стихотворение</div>
 <div class="ai-suggestion" data-prompt="Объясни квантовую физику простыми словами">⚛️ Квантовая физика</div>
-<div class="ai-suggestion" data-prompt="Придумай рецепт ужина из того, что есть в холодильнике">🍳 Рецепт</div>
+<div class="ai-suggestion" data-prompt="Придумай рецепт ужина">🍳 Рецепт</div>
 </div>
 </div>
 </div>
@@ -1471,13 +870,9 @@ body.dark .voice-recording-cancel:hover{background:#23272D;}
 </div>
 </section>
 
-<!-- СЕКЦИЯ: НАСТРОЙКИ -->
 <section class="app-section" id="section-settings">
 <div class="module-page">
-<div class="module-header">
-<h1><i class="fas fa-cog"></i> Настройки</h1>
-<p>Персонализация Flype</p>
-</div>
+<div class="module-header"><h1><i class="fas fa-cog"></i> Настройки</h1><p>Персонализация Flype</p></div>
 <div class="module-card">
 <h3><i class="fas fa-palette"></i> Оформление</h3>
 <div style="display:flex;flex-direction:column;gap:12px;">
@@ -1508,6 +903,19 @@ body.dark .voice-recording-cancel:hover{background:#23272D;}
 </div>
 </div>
 <div class="module-card">
+<h3><i class="fas fa-key"></i> API ключ ИИ</h3>
+<p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">Вставь ключ с <a href="https://openrouter.ai/keys" target="_blank" style="color:var(--accent);">openrouter.ai/keys</a> — он хранится только в твоём браузере.</p>
+<div class="input-group">
+<label>OpenRouter API Key</label>
+<input type="password" id="aiApiKeyInput" placeholder="sk-or-v1-...">
+</div>
+<div style="display:flex;gap:8px;margin-top:10px;">
+<button class="btn" id="saveAiKeyBtn" style="flex:1;"><i class="fas fa-save"></i> Сохранить</button>
+<button class="btn btn-secondary" id="clearAiKeyBtn"><i class="fas fa-trash"></i> Удалить</button>
+</div>
+<div id="aiKeyStatus" style="font-size:11px;color:var(--text-muted);margin-top:8px;"></div>
+</div>
+<div class="module-card">
 <h3><i class="fas fa-user"></i> Профиль</h3>
 <div class="input-group"><label>Имя</label><input type="text" id="settingsFirstName"></div>
 <div class="input-group"><label>Фамилия</label><input type="text" id="settingsLastName"></div>
@@ -1527,9 +935,9 @@ body.dark .voice-recording-cancel:hover{background:#23272D;}
 <label>Ваш ник</label>
 <div class="profile-id" id="settingsUsername" style="font-size:14px;">@—</div>
 </div>
-<div style="margin-top:16px;display:flex;gap:8px;">
-<button class="btn" id="settingsSave" style="flex:1;"><i class="fas fa-save"></i> Сохранить</button>
-<button class="btn btn-danger" id="settingsDeleteProfileBtn" style="flex:0 0 auto;"><i class="fas fa-user-times"></i> Удалить профиль</button>
+<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+<button class="btn" id="settingsSave" style="flex:1;min-width:140px;"><i class="fas fa-save"></i> Сохранить</button>
+<button class="btn btn-danger" id="settingsDeleteProfileBtn" style="flex:0 0 auto;min-width:160px;"><i class="fas fa-user-times"></i> Удалить профиль</button>
 </div>
 </div>
 <div class="module-card">
@@ -1547,246 +955,29 @@ body.dark .voice-recording-cancel:hover{background:#23272D;}
 </div>
 </div>
 
-<!-- ========== МОДАЛКИ (сохранены все старые) ========== -->
-<div class="modal-overlay" id="editMessageOverlay">
-<div class="modal">
-<button class="modal-close-x" data-close="editMessageOverlay"><i class="fas fa-times"></i></button>
-<h3>Редактировать сообщение</h3>
-<div class="input-group">
-<textarea id="editMessageText" rows="4" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);color:var(--text);font-family:var(--font);font-size:13.5px;resize:vertical;outline:none;"></textarea>
-</div>
-<div class="modal-actions">
-<button class="btn btn-secondary" id="editMessageCancel">Отмена</button>
-<button class="btn" id="editMessageSave">Сохранить</button>
-</div>
-</div>
-</div>
-<div class="modal-overlay" id="syncWaitingOverlay">
-<div class="modal" style="text-align:center;max-width:360px;">
-<button class="modal-close-x" data-close="syncWaitingOverlay"><i class="fas fa-times"></i></button>
-<div style="font-size:48px;color:var(--accent);margin-bottom:16px;"><i class="fas fa-hourglass-half" style="animation:avatarBreathe 2s infinite;"></i></div>
-<h3>Запрос отправлен</h3>
-<p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:16px;">Ожидаем подтверждения на основном устройстве.</p>
-<p style="font-size:11.5px;color:var(--text-muted);">Запрос действует 24 часа</p>
-<div class="modal-actions" style="margin-top:14px;"><button class="btn btn-secondary" id="syncWaitingCancel" style="flex:1;">Отменить запрос</button></div>
-</div>
-</div>
-<div class="modal-overlay" id="syncConfirmOverlay">
-<div class="modal" style="text-align:center;max-width:400px;">
-<div style="font-size:48px;color:var(--accent);margin-bottom:16px;"><i class="fas fa-shield-alt"></i></div>
-<h3>Передать ключ?</h3>
-<p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:12px;">Другое устройство запрашивает доступ к вашим сообщениям.</p>
-<div class="input-group" style="text-align:left;margin-bottom:12px;">
-<label>Срок доступа</label>
-<select id="syncDurationSelect" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);color:var(--text);font-family:var(--font);font-size:13px;outline:none;">
-<option value="24">24 часа</option>
-<option value="48">48 часов</option>
-<option value="72">72 часа</option>
-<option value="0">Бесконечно</option>
-</select>
-</div>
-<p style="font-size:12px;color:var(--danger);line-height:1.5;margin-bottom:16px;padding:10px;background:var(--bg);border-radius:var(--radius);">⚠️ Если это были <b>не вы</b> — нажмите <b>«Нет»</b>.</p>
-<div class="modal-actions"><button class="btn btn-secondary" id="syncConfirmNo" style="flex:1;">Нет</button><button class="btn" id="syncConfirmYes" style="flex:1;">Да, передать</button></div>
-</div>
-</div>
-<div class="modal-overlay" id="syncCodeOverlay">
-<div class="modal" style="text-align:center;max-width:380px;">
-<button class="modal-close-x" data-close="syncCodeOverlay"><i class="fas fa-times"></i></button>
-<h3>Код для передачи</h3>
-<p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:12px;">Введите этот код на другом устройстве:</p>
-<div id="syncCodeValue" style="font-size:32px;font-weight:700;letter-spacing:6px;text-align:center;padding:20px;background:var(--accent-light);border-radius:var(--radius);margin:14px 0;font-family:'Courier New',monospace;color:var(--accent-darker);">—</div>
-<p style="font-size:11.5px;color:var(--text-muted);">Код действует 5 минут</p>
-</div>
-</div>
-<div class="modal-overlay" id="changeIdOverlay">
-<div class="modal">
-<button class="modal-close-x" data-close="changeIdOverlay"><i class="fas fa-times"></i></button>
-<h3>Изменить ник</h3>
-<p style="text-align:center;color:var(--text-secondary);font-size:12.5px;line-height:1.5;margin-bottom:14px;">Ник можно менять <strong>раз в 30 дней</strong>.</p>
-<div class="input-group">
-<label>Новый ник</label>
-<div style="display:flex;align-items:center;gap:6px;">
-<span style="font-family:'Courier New',monospace;font-size:15px;color:var(--text-secondary);">@</span>
-<input type="text" id="newIdDigits" placeholder="admin001" maxlength="20" autocomplete="off" style="flex:1;font-family:'Courier New',monospace;font-size:14px;">
-</div>
-<div style="font-size:11px;color:var(--text-muted);margin-top:3px;">4–20 символов: латиница, цифры, _.</div>
-<div class="error-text" id="newIdError"></div>
-</div>
-<div class="modal-actions"><button class="btn btn-secondary" id="changeIdCancel">Отмена</button><button class="btn" id="changeIdSave">Сохранить</button></div>
-</div>
-</div>
-<div class="modal-overlay" id="newChatOverlay">
-<div class="modal">
-<button class="modal-close-x" data-close="newChatOverlay"><i class="fas fa-times"></i></button>
-<h3>Новый чат</h3>
-<div class="input-group"><label>Поиск по нику или имени</label><input type="text" id="newChatSearch" placeholder="Например: @admin001 или Иван"></div>
-<div id="newChatResults" style="max-height:220px;overflow-y:auto;margin-top:10px;"></div>
-<div class="modal-actions"><button class="btn btn-secondary" id="newChatCancel">Закрыть</button></div>
-</div>
-</div>
-<div class="modal-overlay" id="newGroupOverlay">
-<div class="modal">
-<button class="modal-close-x" data-close="newGroupOverlay"><i class="fas fa-times"></i></button>
-<h3>Создать группу</h3>
-<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
-<div class="avatar" id="newGroupAvatarPreview" style="width:56px;height:56px;font-size:20px;flex-shrink:0;">?</div>
-<div style="flex:1;"><button type="button" class="btn btn-secondary" id="newGroupAvatarBtn" style="width:100%;font-size:12px;"><i class="fas fa-upload"></i> Аватарка группы</button><input type="file" id="newGroupAvatarFile" accept="image/*" class="hidden"></div>
-</div>
-<div class="input-group"><label>Название</label><input type="text" id="groupName" placeholder="Друзья"></div>
-<div class="input-group" style="margin-top:8px;"><label>Описание (до 100 символов)</label><input type="text" id="groupDescription" maxlength="100" placeholder="О чём группа?"></div>
-<div style="margin-top:10px;"><label style="font-size:12px;color:var(--text-secondary);">Выберите участников:</label><div id="newGroupContacts" style="max-height:180px;overflow-y:auto;margin-top:6px;border:1px solid var(--border-light);border-radius:var(--radius);"></div></div>
-<div class="modal-actions"><button class="btn btn-secondary" id="newGroupCancel">Отмена</button><button class="btn" id="newGroupCreate">Создать</button></div>
-</div>
-</div>
-<div class="modal-overlay" id="addMemberOverlay">
-<div class="modal">
-<button class="modal-close-x" data-close="addMemberOverlay"><i class="fas fa-times"></i></button>
-<h3>Добавить в группу</h3>
-<input type="text" id="addMemberSearch" placeholder="Поиск по нику или имени" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;font-family:var(--font);font-size:13px;background:var(--white);color:var(--text);">
-<div id="addMemberResults" style="max-height:240px;overflow-y:auto;"></div>
-<div class="modal-actions"><button class="btn btn-secondary" id="addMemberCancel">Закрыть</button></div>
-</div>
-</div>
-<div class="modal-overlay" id="addStatusOverlay">
-<div class="modal">
-<button class="modal-close-x" data-close="addStatusOverlay"><i class="fas fa-times"></i></button>
-<h3>Новый статус</h3>
-<div class="input-group"><label>Текст статуса</label><input type="text" id="statusText" placeholder="Что нового?"></div>
-<div class="input-group" style="margin-top:8px;">
-<label>Картинка</label>
-<div style="display:flex;align-items:center;gap:10px;">
-<div id="statusImagePreview" style="width:64px;height:64px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:20px;overflow:hidden;flex-shrink:0;border:1px solid var(--border);"><i class="fas fa-image"></i></div>
-<div style="flex:1;display:flex;flex-direction:column;gap:4px;">
-<button type="button" class="btn btn-secondary" id="statusImageBtn" style="padding:6px 10px;font-size:12px;"><i class="fas fa-upload"></i> Загрузить</button>
-<button type="button" class="btn btn-secondary" id="statusImageRemoveBtn" style="padding:6px 10px;font-size:12px;color:var(--danger);"><i class="fas fa-trash-alt"></i> Удалить</button>
-<input type="file" id="statusImageFile" accept="image/*" class="hidden">
-</div>
-</div>
-</div>
-<div class="modal-actions"><button class="btn btn-secondary" id="addStatusCancel">Отмена</button><button class="btn" id="addStatusCreate">Опубликовать</button></div>
-</div>
-</div>
-<div class="modal-overlay" id="statusViewOverlay">
-<div class="modal status-view-modal">
-<button class="modal-close-x" data-close="statusViewOverlay" style="color:#fff;"><i class="fas fa-times"></i></button>
-<div class="sv-header"><div class="avatar sm" id="svAvatar">?</div><div><div class="name" id="svName">—</div><div class="time" id="svTime">—</div></div></div>
-<div class="sv-body" id="svBody">—</div>
-</div>
-</div>
-<div class="modal-overlay" id="incomingCallOverlay" style="z-index:1200;">
-<div class="modal" style="background:#1C1C1C;color:#fff;text-align:center;max-width:360px;">
-<div class="avatar lg" id="incomingCallAvatar" style="width:90px;height:90px;font-size:34px;margin:0 auto 18px;">?</div>
-<div style="font-size:20px;font-weight:600;margin-bottom:4px;" id="incomingCallName">—</div>
-<div style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:20px;" id="incomingCallType">Входящий звонок...</div>
-<div style="display:flex;justify-content:center;gap:14px;">
-<button id="rejectCallBtn" style="width:56px;height:56px;border-radius:50%;border:none;background:#D93025;color:#fff;font-size:20px;cursor:pointer;"><i class="fas fa-phone-slash"></i></button>
-<button id="acceptCallBtn" style="width:56px;height:56px;border-radius:50%;border:none;background:#34A853;color:#fff;font-size:20px;cursor:pointer;animation:pulseGreen 1.5s infinite;"><i class="fas fa-phone"></i></button>
-</div>
-</div>
-</div>
-<div class="modal-overlay" id="outgoingCallOverlay" style="z-index:1200;">
-<div class="modal" style="background:#1C1C1C;color:#fff;text-align:center;max-width:360px;">
-<div class="avatar lg" id="outgoingCallAvatar" style="width:90px;height:90px;font-size:34px;margin:0 auto 18px;">?</div>
-<div style="font-size:20px;font-weight:600;margin-bottom:4px;" id="outgoingCallName">—</div>
-<div style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:8px;" id="outgoingCallType">Вызов...</div>
-<div style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:20px;" id="outgoingCallTimer">00:00</div>
-<div style="display:flex;justify-content:center;gap:14px;"><button id="cancelCallBtn" style="width:56px;height:56px;border-radius:50%;border:none;background:#D93025;color:#fff;font-size:20px;cursor:pointer;"><i class="fas fa-phone-slash"></i></button></div>
-</div>
-</div>
-<div class="modal-overlay" id="deleteAccountOverlay">
-<div class="modal">
-<button class="modal-close-x" data-close="deleteAccountOverlay"><i class="fas fa-times"></i></button>
-<h3 style="color:var(--danger);">⚠️ Удалить аккаунт?</h3>
-<p style="text-align:center;color:var(--text-secondary);font-size:12.5px;line-height:1.5;margin-bottom:14px;">Это действие <strong>необратимо</strong>. Все данные удалятся из облака.</p>
-<div class="input-group"><label>Введите пароль</label><input type="password" id="deleteAccountPassword" placeholder="Ваш пароль"></div>
-<div class="input-group" style="margin-top:8px;"><label>Введите слово <strong>УДАЛИТЬ</strong></label><input type="text" id="deleteAccountConfirm" placeholder="УДАЛИТЬ" autocomplete="off"></div>
-<div class="modal-actions"><button class="btn btn-secondary" id="deleteAccountCancel">Отмена</button><button class="btn btn-danger" id="deleteAccountConfirmBtn">Удалить навсегда</button></div>
-</div>
-</div>
-<div class="modal-overlay" id="confirmDeleteProfileOverlay">
-<div class="modal">
-<button class="modal-close-x" data-close="confirmDeleteProfileOverlay"><i class="fas fa-times"></i></button>
-<h3 style="color:var(--danger);">⚠️ Удалить профиль?</h3>
-<p style="text-align:center;color:var(--text-secondary);font-size:12.5px;line-height:1.5;margin-bottom:14px;">Это действие <strong>необратимо</strong>.</p>
-<label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;padding:10px;background:var(--bg);border-radius:var(--radius);margin-bottom:6px;">
-<input type="checkbox" id="deleteProfileCheck" disabled style="margin-top:2px;width:16px;height:16px;cursor:pointer;flex-shrink:0;">
-<span style="font-size:12.5px;color:var(--text);line-height:1.4;">Я знаю, что делаю. Понимаю, что восстановить данные невозможно.</span>
-</label>
-<div class="input-group" style="margin-bottom:8px;">
-<label>Введите пароль</label>
-<input type="password" id="deleteProfilePassword" placeholder="Ваш пароль">
-</div>
-<div id="deleteProfileTimer" style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-bottom:12px;">Подождите <span id="deleteProfileTimerValue">5</span> сек...</div>
-<div class="modal-actions" style="margin-top:0;"><button class="btn btn-secondary" id="deleteProfileCancelBtn">Отмена</button><button class="btn btn-danger" id="deleteProfileConfirmBtn" disabled style="opacity:0.5;"><i class="fas fa-user-times"></i> Удалить профиль</button></div>
-</div>
-</div>
-<div class="modal-overlay" id="lightboxOverlay" style="background:rgba(0,0,0,0.95);">
-<button class="modal-close-x" id="lightboxClose" style="color:#fff;top:16px;right:16px;width:44px;height:44px;font-size:20px;"><i class="fas fa-times"></i></button>
-<a id="lightboxDownload" download="flype-photo.jpg" style="position:absolute;top:20px;left:20px;color:#fff;text-decoration:none;font-size:20px;z-index:10;" title="Скачать"><i class="fas fa-download"></i></a>
-<img id="lightboxImg" src="" style="max-width:95%;max-height:95%;border-radius:8px;user-select:none;">
-</div>
-<div class="modal-overlay" id="reportOverlay">
-<div class="modal">
-<button class="modal-close-x" data-close="reportOverlay"><i class="fas fa-times"></i></button>
-<h3 style="color:#E85D22;"><i class="fas fa-flag"></i> Жалоба на пользователя</h3>
-<div id="reportTargetInfo" style="text-align:center;font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;"></div>
-<div class="input-group">
-<label>Причина жалобы</label>
-<select id="reportReason" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);color:var(--text);font-family:var(--font);font-size:13.5px;outline:none;">
-<option value="">— Выберите причину —</option>
-<option value="spam">Спам / реклама</option>
-<option value="insult">Оскорбления</option>
-<option value="threat">Угрозы</option>
-<option value="fraud">Мошенничество</option>
-<option value="inappropriate">Неприемлемый контент</option>
-<option value="other">Другое</option>
-</select>
-</div>
-<div class="input-group" style="margin-top:10px;">
-<label>Описание ситуации (до 300 символов)</label>
-<textarea id="reportDescription" maxlength="300" placeholder="Опишите, что произошло..." rows="4" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);color:var(--text);font-family:var(--font);font-size:13.5px;resize:vertical;outline:none;"></textarea>
-<div style="font-size:11px;color:var(--text-muted);text-align:right;margin-top:3px;"><span id="reportDescCounter">0</span>/300</div>
-</div>
-<div class="input-group" style="margin-top:10px;"><label>Доказательства (скриншот или файл)</label><input type="file" id="reportEvidenceFile" accept="image/*,.pdf,.txt" style="font-size:12px;padding:6px 0;"><div id="reportEvidencePreview" style="margin-top:6px;font-size:12px;color:var(--text-secondary);"></div></div>
-<div id="reportLimitInfo" style="margin-top:12px;padding:10px;background:var(--bg);border-radius:var(--radius);font-size:11.5px;color:var(--text-secondary);line-height:1.4;"></div>
-<div class="modal-actions"><button class="btn btn-secondary" id="reportCancelBtn">Отмена</button><button class="btn" id="reportSubmitBtn" style="background:#E85D22;">Отправить жалобу</button></div>
-</div>
-</div>
-<div class="modal-overlay" id="adminActionOverlay">
-<div class="modal">
-<button class="modal-close-x" data-close="adminActionOverlay"><i class="fas fa-times"></i></button>
-<h3><i class="fas fa-shield-alt" style="color:var(--accent);"></i> Действия администратора</h3>
-<div id="adminActionTarget" style="text-align:center;font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;"></div>
-<div class="input-group"><label>Комментарий (опционально)</label><input type="text" id="adminActionComment" maxlength="100" placeholder="Например: нарушение правил"></div>
-<div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;">
-<button class="btn btn-secondary" id="adminWarnBtn" style="justify-content:flex-start;padding:12px 14px;"><i class="fas fa-exclamation-triangle" style="color:#F4B400;"></i><span style="flex:1;text-align:left;">Отправить предупреждение</span></button>
-<button class="btn btn-secondary" id="adminTempBanBtn" style="justify-content:flex-start;padding:12px 14px;"><i class="fas fa-clock" style="color:#E85D22;"></i><span style="flex:1;text-align:left;">Заблокировать на срок</span></button>
-<button class="btn btn-danger" id="adminDeleteUserBtn" style="justify-content:flex-start;padding:12px 14px;"><i class="fas fa-user-times"></i><span style="flex:1;text-align:left;">Удалить аккаунт</span></button>
-</div>
-<div class="modal-actions"><button class="btn btn-secondary" id="adminActionCancel">Закрыть</button></div>
-</div>
-</div>
-<div class="modal-overlay" id="banDaysOverlay">
-<div class="modal">
-<button class="modal-close-x" data-close="banDaysOverlay"><i class="fas fa-times"></i></button>
-<h3>Заблокировать на сколько дней?</h3>
-<div class="input-group"><label>Число дней (1–365)</label><input type="number" id="banDaysInput" min="1" max="365" value="7"></div>
-<div class="modal-actions"><button class="btn btn-secondary" id="banDaysCancel">Отмена</button><button class="btn btn-danger" id="banDaysConfirm">Заблокировать</button></div>
-</div>
-</div>
-<div class="voice-recording-overlay hidden" id="voiceRecordingOverlay">
-<div class="voice-recording-box">
-<div class="voice-recording-dot"></div>
-<div class="voice-recording-time" id="voiceRecordingTime">0:00</div>
-<div class="voice-recording-hint">Отпустите, чтобы отправить</div>
-<button class="voice-recording-cancel" id="voiceRecordingCancel"><i class="fas fa-times"></i></button>
-</div>
-</div>
+<div class="modal-overlay" id="editMessageOverlay"><div class="modal"><button class="modal-close-x" data-close="editMessageOverlay"><i class="fas fa-times"></i></button><h3>Редактировать сообщение</h3><div class="input-group"><textarea id="editMessageText" rows="4" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);color:var(--text);font-family:var(--font);font-size:13.5px;resize:vertical;outline:none;"></textarea></div><div class="modal-actions"><button class="btn btn-secondary" id="editMessageCancel">Отмена</button><button class="btn" id="editMessageSave">Сохранить</button></div></div></div>
+<div class="modal-overlay" id="syncWaitingOverlay"><div class="modal" style="text-align:center;max-width:360px;"><button class="modal-close-x" data-close="syncWaitingOverlay"><i class="fas fa-times"></i></button><div style="font-size:48px;color:var(--accent);margin-bottom:16px;"><i class="fas fa-hourglass-half" style="animation:avatarBreathe 2s infinite;"></i></div><h3>Запрос отправлен</h3><p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:16px;">Ожидаем подтверждения на основном устройстве.</p><p style="font-size:11.5px;color:var(--text-muted);">Запрос действует 24 часа</p><div class="modal-actions" style="margin-top:14px;"><button class="btn btn-secondary" id="syncWaitingCancel" style="flex:1;">Отменить запрос</button></div></div></div>
+<div class="modal-overlay" id="syncConfirmOverlay"><div class="modal" style="text-align:center;max-width:400px;"><div style="font-size:48px;color:var(--accent);margin-bottom:16px;"><i class="fas fa-shield-alt"></i></div><h3>Передать ключ?</h3><p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:12px;">Другое устройство запрашивает доступ к вашим сообщениям.</p><div class="input-group" style="text-align:left;margin-bottom:12px;"><label>Срок доступа</label><select id="syncDurationSelect" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);color:var(--text);font-family:var(--font);font-size:13px;outline:none;"><option value="24">24 часа</option><option value="48">48 часов</option><option value="72">72 часа</option><option value="0">Бесконечно</option></select></div><p style="font-size:12px;color:var(--danger);line-height:1.5;margin-bottom:16px;padding:10px;background:var(--bg);border-radius:var(--radius);">⚠️ Если это были <b>не вы</b> — нажмите <b>«Нет»</b>.</p><div class="modal-actions"><button class="btn btn-secondary" id="syncConfirmNo" style="flex:1;">Нет</button><button class="btn" id="syncConfirmYes" style="flex:1;">Да, передать</button></div></div></div>
+<div class="modal-overlay" id="syncCodeOverlay"><div class="modal" style="text-align:center;max-width:380px;"><button class="modal-close-x" data-close="syncCodeOverlay"><i class="fas fa-times"></i></button><h3>Код для передачи</h3><p style="font-size:13px;color:var(--text-secondary);line-height:1.5;margin-bottom:12px;">Введите этот код на другом устройстве:</p><div id="syncCodeValue" style="font-size:32px;font-weight:700;letter-spacing:6px;text-align:center;padding:20px;background:var(--accent-light);border-radius:var(--radius);margin:14px 0;font-family:'Courier New',monospace;color:var(--accent-darker);">—</div><p style="font-size:11.5px;color:var(--text-muted);">Код действует 5 минут</p></div></div>
+<div class="modal-overlay" id="changeIdOverlay"><div class="modal"><button class="modal-close-x" data-close="changeIdOverlay"><i class="fas fa-times"></i></button><h3>Изменить ник</h3><p style="text-align:center;color:var(--text-secondary);font-size:12.5px;line-height:1.5;margin-bottom:14px;">Ник можно менять <strong>раз в 30 дней</strong>.</p><div class="input-group"><label>Новый ник</label><div style="display:flex;align-items:center;gap:6px;"><span style="font-family:'Courier New',monospace;font-size:15px;color:var(--text-secondary);">@</span><input type="text" id="newIdDigits" placeholder="admin001" maxlength="20" autocomplete="off" style="flex:1;font-family:'Courier New',monospace;font-size:14px;"></div><div style="font-size:11px;color:var(--text-muted);margin-top:3px;">4–20 символов: латиница, цифры, _.</div><div class="error-text" id="newIdError"></div></div><div class="modal-actions"><button class="btn btn-secondary" id="changeIdCancel">Отмена</button><button class="btn" id="changeIdSave">Сохранить</button></div></div></div>
+<div class="modal-overlay" id="newChatOverlay"><div class="modal"><button class="modal-close-x" data-close="newChatOverlay"><i class="fas fa-times"></i></button><h3>Новый чат</h3><div class="input-group"><label>Поиск по нику или имени</label><input type="text" id="newChatSearch" placeholder="Например: @admin001 или Иван"></div><div id="newChatResults" style="max-height:220px;overflow-y:auto;margin-top:10px;"></div><div class="modal-actions"><button class="btn btn-secondary" id="newChatCancel">Закрыть</button></div></div></div>
+<div class="modal-overlay" id="newGroupOverlay"><div class="modal"><button class="modal-close-x" data-close="newGroupOverlay"><i class="fas fa-times"></i></button><h3>Создать группу</h3><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;"><div class="avatar" id="newGroupAvatarPreview" style="width:56px;height:56px;font-size:20px;flex-shrink:0;">?</div><div style="flex:1;"><button type="button" class="btn btn-secondary" id="newGroupAvatarBtn" style="width:100%;font-size:12px;"><i class="fas fa-upload"></i> Аватарка группы</button><input type="file" id="newGroupAvatarFile" accept="image/*" class="hidden"></div></div><div class="input-group"><label>Название</label><input type="text" id="groupName" placeholder="Друзья"></div><div class="input-group" style="margin-top:8px;"><label>Описание (до 100 символов)</label><input type="text" id="groupDescription" maxlength="100" placeholder="О чём группа?"></div><div style="margin-top:10px;"><label style="font-size:12px;color:var(--text-secondary);">Выберите участников:</label><div id="newGroupContacts" style="max-height:180px;overflow-y:auto;margin-top:6px;border:1px solid var(--border-light);border-radius:var(--radius);"></div></div><div class="modal-actions"><button class="btn btn-secondary" id="newGroupCancel">Отмена</button><button class="btn" id="newGroupCreate">Создать</button></div></div></div>
+<div class="modal-overlay" id="addMemberOverlay"><div class="modal"><button class="modal-close-x" data-close="addMemberOverlay"><i class="fas fa-times"></i></button><h3>Добавить в группу</h3><input type="text" id="addMemberSearch" placeholder="Поиск по нику или имени" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;font-family:var(--font);font-size:13px;background:var(--white);color:var(--text);"><div id="addMemberResults" style="max-height:240px;overflow-y:auto;"></div><div class="modal-actions"><button class="btn btn-secondary" id="addMemberCancel">Закрыть</button></div></div></div>
+<div class="modal-overlay" id="addStatusOverlay"><div class="modal"><button class="modal-close-x" data-close="addStatusOverlay"><i class="fas fa-times"></i></button><h3>Новый статус</h3><div class="input-group"><label>Текст статуса</label><input type="text" id="statusText" placeholder="Что нового?"></div><div class="input-group" style="margin-top:8px;"><label>Картинка</label><div style="display:flex;align-items:center;gap:10px;"><div id="statusImagePreview" style="width:64px;height:64px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:20px;overflow:hidden;flex-shrink:0;border:1px solid var(--border);"><i class="fas fa-image"></i></div><div style="flex:1;display:flex;flex-direction:column;gap:4px;"><button type="button" class="btn btn-secondary" id="statusImageBtn" style="padding:6px 10px;font-size:12px;"><i class="fas fa-upload"></i> Загрузить</button><button type="button" class="btn btn-secondary" id="statusImageRemoveBtn" style="padding:6px 10px;font-size:12px;color:var(--danger);"><i class="fas fa-trash-alt"></i> Удалить</button><input type="file" id="statusImageFile" accept="image/*" class="hidden"></div></div></div><div class="modal-actions"><button class="btn btn-secondary" id="addStatusCancel">Отмена</button><button class="btn" id="addStatusCreate">Опубликовать</button></div></div></div>
+<div class="modal-overlay" id="statusViewOverlay"><div class="modal status-view-modal"><button class="modal-close-x" data-close="statusViewOverlay" style="color:#fff;"><i class="fas fa-times"></i></button><div class="sv-header"><div class="avatar sm" id="svAvatar">?</div><div><div class="name" id="svName">—</div><div class="time" id="svTime">—</div></div></div><div class="sv-body" id="svBody">—</div></div></div>
+<div class="modal-overlay" id="incomingCallOverlay" style="z-index:1200;"><div class="modal" style="background:#1C1C1C;color:#fff;text-align:center;max-width:360px;"><div class="avatar lg" id="incomingCallAvatar" style="width:90px;height:90px;font-size:34px;margin:0 auto 18px;">?</div><div style="font-size:20px;font-weight:600;margin-bottom:4px;" id="incomingCallName">—</div><div style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:20px;" id="incomingCallType">Входящий звонок...</div><div style="display:flex;justify-content:center;gap:14px;"><button id="rejectCallBtn" style="width:56px;height:56px;border-radius:50%;border:none;background:#D93025;color:#fff;font-size:20px;cursor:pointer;"><i class="fas fa-phone-slash"></i></button><button id="acceptCallBtn" style="width:56px;height:56px;border-radius:50%;border:none;background:#34A853;color:#fff;font-size:20px;cursor:pointer;animation:pulseGreen 1.5s infinite;"><i class="fas fa-phone"></i></button></div></div></div>
+<div class="modal-overlay" id="outgoingCallOverlay" style="z-index:1200;"><div class="modal" style="background:#1C1C1C;color:#fff;text-align:center;max-width:360px;"><div class="avatar lg" id="outgoingCallAvatar" style="width:90px;height:90px;font-size:34px;margin:0 auto 18px;">?</div><div style="font-size:20px;font-weight:600;margin-bottom:4px;" id="outgoingCallName">—</div><div style="font-size:13px;color:rgba(255,255,255,0.6);margin-bottom:8px;" id="outgoingCallType">Вызов...</div><div style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:20px;" id="outgoingCallTimer">00:00</div><div style="display:flex;justify-content:center;gap:14px;"><button id="cancelCallBtn" style="width:56px;height:56px;border-radius:50%;border:none;background:#D93025;color:#fff;font-size:20px;cursor:pointer;"><i class="fas fa-phone-slash"></i></button></div></div></div>
+<div class="modal-overlay" id="deleteAccountOverlay"><div class="modal"><button class="modal-close-x" data-close="deleteAccountOverlay"><i class="fas fa-times"></i></button><h3 style="color:var(--danger);">⚠️ Удалить аккаунт?</h3><p style="text-align:center;color:var(--text-secondary);font-size:12.5px;line-height:1.5;margin-bottom:14px;">Это действие <strong>необратимо</strong>. Все данные удалятся из облака.</p><div class="input-group"><label>Введите пароль</label><input type="password" id="deleteAccountPassword" placeholder="Ваш пароль"></div><div class="input-group" style="margin-top:8px;"><label>Введите слово <strong>УДАЛИТЬ</strong></label><input type="text" id="deleteAccountConfirm" placeholder="УДАЛИТЬ" autocomplete="off"></div><div class="modal-actions"><button class="btn btn-secondary" id="deleteAccountCancel">Отмена</button><button class="btn btn-danger" id="deleteAccountConfirmBtn">Удалить навсегда</button></div></div></div>
+<div class="modal-overlay" id="confirmDeleteProfileOverlay"><div class="modal"><button class="modal-close-x" data-close="confirmDeleteProfileOverlay"><i class="fas fa-times"></i></button><h3 style="color:var(--danger);">⚠️ Удалить профиль?</h3><p style="text-align:center;color:var(--text-secondary);font-size:12.5px;line-height:1.5;margin-bottom:14px;">Это действие <strong>необратимо</strong>.</p><label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;padding:10px;background:var(--bg);border-radius:var(--radius);margin-bottom:6px;"><input type="checkbox" id="deleteProfileCheck" disabled style="margin-top:2px;width:16px;height:16px;cursor:pointer;flex-shrink:0;"><span style="font-size:12.5px;color:var(--text);line-height:1.4;">Я знаю, что делаю. Понимаю, что восстановить данные невозможно.</span></label><div class="input-group" style="margin-bottom:8px;"><label>Введите пароль</label><input type="password" id="deleteProfilePassword" placeholder="Ваш пароль"></div><div id="deleteProfileTimer" style="text-align:center;font-size:11.5px;color:var(--text-muted);margin-bottom:12px;">Подождите <span id="deleteProfileTimerValue">5</span> сек...</div><div class="modal-actions" style="margin-top:0;"><button class="btn btn-secondary" id="deleteProfileCancelBtn">Отмена</button><button class="btn btn-danger" id="deleteProfileConfirmBtn" disabled style="opacity:0.5;"><i class="fas fa-user-times"></i> Удалить профиль</button></div></div></div>
+<div class="modal-overlay" id="lightboxOverlay" style="background:rgba(0,0,0,0.95);"><button class="modal-close-x" id="lightboxClose" style="color:#fff;top:16px;right:16px;width:44px;height:44px;font-size:20px;"><i class="fas fa-times"></i></button><a id="lightboxDownload" download="flype-photo.jpg" style="position:absolute;top:20px;left:20px;color:#fff;text-decoration:none;font-size:20px;z-index:10;" title="Скачать"><i class="fas fa-download"></i></a><img id="lightboxImg" src="" style="max-width:95%;max-height:95%;border-radius:8px;user-select:none;"></div>
+<div class="modal-overlay" id="reportOverlay"><div class="modal"><button class="modal-close-x" data-close="reportOverlay"><i class="fas fa-times"></i></button><h3 style="color:#E85D22;"><i class="fas fa-flag"></i> Жалоба на пользователя</h3><div id="reportTargetInfo" style="text-align:center;font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;"></div><div class="input-group"><label>Причина жалобы</label><select id="reportReason" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);color:var(--text);font-family:var(--font);font-size:13.5px;outline:none;"><option value="">— Выберите причину —</option><option value="spam">Спам / реклама</option><option value="insult">Оскорбления</option><option value="threat">Угрозы</option><option value="fraud">Мошенничество</option><option value="inappropriate">Неприемлемый контент</option><option value="other">Другое</option></select></div><div class="input-group" style="margin-top:10px;"><label>Описание ситуации (до 300 символов)</label><textarea id="reportDescription" maxlength="300" placeholder="Опишите, что произошло..." rows="4" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);color:var(--text);font-family:var(--font);font-size:13.5px;resize:vertical;outline:none;"></textarea><div style="font-size:11px;color:var(--text-muted);text-align:right;margin-top:3px;"><span id="reportDescCounter">0</span>/300</div></div><div class="input-group" style="margin-top:10px;"><label>Доказательства (скриншот или файл)</label><input type="file" id="reportEvidenceFile" accept="image/*,.pdf,.txt" style="font-size:12px;padding:6px 0;"><div id="reportEvidencePreview" style="margin-top:6px;font-size:12px;color:var(--text-secondary);"></div></div><div id="reportLimitInfo" style="margin-top:12px;padding:10px;background:var(--bg);border-radius:var(--radius);font-size:11.5px;color:var(--text-secondary);line-height:1.4;"></div><div class="modal-actions"><button class="btn btn-secondary" id="reportCancelBtn">Отмена</button><button class="btn" id="reportSubmitBtn" style="background:#E85D22;">Отправить жалобу</button></div></div></div>
+<div class="modal-overlay" id="adminActionOverlay"><div class="modal"><button class="modal-close-x" data-close="adminActionOverlay"><i class="fas fa-times"></i></button><h3><i class="fas fa-shield-alt" style="color:var(--accent);"></i> Действия администратора</h3><div id="adminActionTarget" style="text-align:center;font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;"></div><div class="input-group"><label>Комментарий (опционально)</label><input type="text" id="adminActionComment" maxlength="100" placeholder="Например: нарушение правил"></div><div style="display:flex;flex-direction:column;gap:8px;margin-top:14px;"><button class="btn btn-secondary" id="adminWarnBtn" style="justify-content:flex-start;padding:12px 14px;"><i class="fas fa-exclamation-triangle" style="color:#F4B400;"></i><span style="flex:1;text-align:left;">Отправить предупреждение</span></button><button class="btn btn-secondary" id="adminTempBanBtn" style="justify-content:flex-start;padding:12px 14px;"><i class="fas fa-clock" style="color:#E85D22;"></i><span style="flex:1;text-align:left;">Заблокировать на срок</span></button><button class="btn btn-danger" id="adminDeleteUserBtn" style="justify-content:flex-start;padding:12px 14px;"><i class="fas fa-user-times"></i><span style="flex:1;text-align:left;">Удалить аккаунт</span></button></div><div class="modal-actions"><button class="btn btn-secondary" id="adminActionCancel">Закрыть</button></div></div></div>
+<div class="modal-overlay" id="banDaysOverlay"><div class="modal"><button class="modal-close-x" data-close="banDaysOverlay"><i class="fas fa-times"></i></button><h3>Заблокировать на сколько дней?</h3><div class="input-group"><label>Число дней (1–365)</label><input type="number" id="banDaysInput" min="1" max="365" value="7"></div><div class="modal-actions"><button class="btn btn-secondary" id="banDaysCancel">Отмена</button><button class="btn btn-danger" id="banDaysConfirm">Заблокировать</button></div></div></div>
+<div class="voice-recording-overlay hidden" id="voiceRecordingOverlay"><div class="voice-recording-box"><div class="voice-recording-dot"></div><div class="voice-recording-time" id="voiceRecordingTime">0:00</div><div class="voice-recording-hint">Отпустите, чтобы отправить</div><button class="voice-recording-cancel" id="voiceRecordingCancel"><i class="fas fa-times"></i></button></div></div>
 <div class="toast-container" id="toastContainer"></div>
 <div class="auth-footer" id="authFooter">© 2026 Flype. Все права защищены.</div>
 
 <script>
-/* ========== КОНСТАНТЫ И ПЕРЕМЕННЫЕ ========== */
 const STORAGE_KEYS = { users: 'flype_users', currentUserId: 'flype_current_user', chats: 'flype_chats', messages: 'flype_messages', statuses: 'flype_statuses', settings: 'flype_settings', reminders: 'flype_reminders' };
 const ADMIN_UID = 'oqqFsE0hg3Rg2tJnCjLdWNd8o892';
 const ADMIN_EMAIL = 'admin.servera.ec@gmail.com';
@@ -1794,7 +985,6 @@ const ADMIN_USERNAME = 'admin001';
 const ADMIN_PASSWORD = 'FlypeAdmin#Root2026!';
 const ADMIN_FIRSTNAME = 'Администратор';
 const ADMIN_LASTNAME = 'Flype';
-const ID_CHANGE_COOLDOWN = 30*24*60*60*1000;
 const LOGIN_BLOCK_KEY = 'flype_login_block';
 const REPORTS_LIMIT_PER_MONTH = 2;
 const WARNINGS_FOR_AUTOBAN = 6;
@@ -1805,28 +995,21 @@ const SYNC_CODE_TTL = 5*60*1000;
 const SYNC_UNLOCK_TTL = 24*60*60*1000;
 const MAX_MESSAGES_PER_CHAT = 500;
 const MAX_VOICE_PER_CHAT = 30;
-
-const DEEPSEEK_API_KEY = 'sk-1e3867abc1854d198b44b642a7673bec';
-
 let syncKeysListener = null;
 let selectedGroupContacts = new Set();
 let newGroupAvatarData = null;
 let messagesUnsubscribe = null;
 let adminEnsureAttempted = false;
 let currentSection = 'home';
+let currentGame = null;
+let gameInterval = null;
 
 const SOUND_FILES = {
-ringtone:'sounds/Flype-Standart.mp3',
-error:'sounds/error.mp3',
-notification:'sounds/notification.mp3',
-systemNotification:'sounds/system-notification.mp3',
-callConnect:'sounds/connection-(call).mp3',
-callStart:'sounds/start-of-the-call.mp3',
-callEnded:'sounds/call-failed.mp3',
-callFailed:'sounds/failed-to-connect.mp3',
-connectionLost:'sounds/connection-was-lost.mp3',
-logout:'sounds/logout.mp3',
-statusSent:'sounds/status-or-photo-has-been-sent.mp3',
+ringtone:'sounds/Flype-Standart.mp3',error:'sounds/error.mp3',notification:'sounds/notification.mp3',
+systemNotification:'sounds/system-notification.mp3',callConnect:'sounds/connection-(call).mp3',
+callStart:'sounds/start-of-the-call.mp3',callEnded:'sounds/call-failed.mp3',
+callFailed:'sounds/failed-to-connect.mp3',connectionLost:'sounds/connection-was-lost.mp3',
+logout:'sounds/logout.mp3',statusSent:'sounds/status-or-photo-has-been-sent.mp3',
 statusFailed:'sounds/failed-to-send-the-status-or-photo.mp3'
 };
 const soundCache = {}; const soundFailed = new Set();
@@ -1942,9 +1125,7 @@ a.classList.remove('active'); a.style.opacity = ''; a.style.transform = ''; a.st
 document.getElementById('maintenanceScreen').classList.remove('active'); document.getElementById('bannedScreen').classList.remove('active'); document.getElementById('mainScreen').classList.add('active'); document.getElementById('authFooter').style.display = 'none';
 loadState(); renderAll(); listenToUsers(); listenToChats(); listenToCalls(); listenToMaintenance(); listenToStatuses(); startBanChecker(); updateSidebarProfile(); updateAdminPanel(); startPresenceHeartbeat();
 listenToSyncRequests(); checkSyncTimer();
-updateHomeGreeting();
-loadWeather();
-loadReminders();
+updateHomeGreeting(); loadWeather(); loadReminders(); loadNews();
 if (state.currentUser) {
 const isJustLoggedIn = sessionStorage.getItem('flype_just_logged_in') === 'true';
 if (isJustLoggedIn) { sessionStorage.removeItem('flype_just_logged_in'); }
@@ -2111,17 +1292,11 @@ const ep = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 if (!ep.test(email)) { showError('loginEmail', true); valid = false; } else showError('loginEmail', false);
 if (password.length < 6) { showError('loginPassword', true); valid = false; } else showError('loginPassword', false);
 if (!valid) { Sound.error(); return; }
-
 let waitCount = 0;
-while (!window.flypeFirebase && waitCount < 50) {
-await new Promise(r => setTimeout(r, 100));
-waitCount++;
-}
-
+while (!window.flypeFirebase && waitCount < 50) { await new Promise(r => setTimeout(r, 100)); waitCount++; }
 let allUsers = loadData(STORAGE_KEYS.users, []);
 let foundUser = null;
 foundUser = allUsers.find(u => u.email === email && u.password === password);
-
 if (window.flypeFirebase && window.flypeFirebase.signInWithEmailAndPassword) {
 try {
 const cred = await window.flypeFirebase.signInWithEmailAndPassword(window.flypeFirebase.auth, email, password);
@@ -2147,7 +1322,6 @@ console.error('❌ Auth:', err.code, err.message);
 foundUser = allUsers.find(u => u.email === email && u.password === password);
 }
 }
-
 if (!foundUser && window.flypeFirebase) {
 try {
 const { database, ref, get } = window.flypeFirebase;
@@ -2160,7 +1334,6 @@ else { const i = allUsers.findIndex(u => u.id === cu.id); if (i !== -1) allUsers
 foundUser = allUsers.find(u => u.email === email && u.password === password);
 } catch (err) { console.warn('⚠️ Firebase users read failed:', err.code); }
 }
-
 if (!foundUser) {
 Sound.error(); registerFailedLogin();
 const b = getLoginBlock();
@@ -2168,12 +1341,10 @@ if (b.blockedUntil > Date.now()) { const left = Math.ceil((b.blockedUntil - Date
 else { showToast('Ошибка входа', `Неверный Gmail или пароль. Попыток: ${3 - b.attempts}`, 'fa-exclamation-circle'); }
 updateLoginBlockUI(); return;
 }
-
 if (foundUser.banned) {
 if (foundUser.bannedUntil === 0 || Date.now() < foundUser.bannedUntil) { showBannedScreen(foundUser); return; }
 else { foundUser.banned = false; foundUser.bannedUntil = 0; }
 }
-
 resetLoginBlock();
 localStorage.setItem(STORAGE_KEYS.currentUserId, foundUser.id);
 state.currentUser = foundUser;
@@ -2317,7 +1488,19 @@ function getUnreadCount(chatId) { return state.messages.filter(m => m.chatId ===
 function getMessagePreview(msg) { if (msg.type === 'voice') return '🎤 Голосовое'; if (msg.type === 'image') return '📷 Фото'; if (msg.type === 'file') return `📎 ${msg.fileName || 'Файл'}`; if (msg.type === 'report') return '🚩 Жалоба'; if (msg.encrypted) return '🔒 Сообщение'; return msg.text || ''; }
 function renderActiveChat() {
 const emptyChat = document.getElementById('emptyChat'); const chatHeader = document.getElementById('chatHeader'); const messagesContainer = document.getElementById('messagesContainer'); const chatInputArea = document.getElementById('chatInputArea'); const typingIndicator = document.getElementById('typingIndicator'); const groupBar = document.getElementById('groupMembersBar');
-if (!state.activeChatId) { emptyChat.classList.remove('hidden'); chatHeader.classList.add('hidden'); messagesContainer.classList.add('hidden'); chatInputArea.classList.add('hidden'); typingIndicator.classList.add('hidden'); groupBar.classList.add('hidden'); return; }
+if (!state.activeChatId) {
+const isMobile = window.innerWidth <= 900;
+if (isMobile) {
+document.getElementById('sidebar').classList.remove('hidden');
+chatHeader.classList.add('hidden');
+messagesContainer.classList.add('hidden');
+chatInputArea.classList.add('hidden');
+typingIndicator.classList.add('hidden');
+groupBar.classList.add('hidden');
+return;
+}
+emptyChat.classList.remove('hidden'); chatHeader.classList.add('hidden'); messagesContainer.classList.add('hidden'); chatInputArea.classList.add('hidden'); typingIndicator.classList.add('hidden'); groupBar.classList.add('hidden'); return;
+}
 const chat = state.chats.find(c => c.id === state.activeChatId); if (!chat) { state.activeChatId = null; renderActiveChat(); return; }
 emptyChat.classList.add('hidden'); chatHeader.classList.remove('hidden'); messagesContainer.classList.remove('hidden'); chatInputArea.classList.remove('hidden');
 const info = getChatInfo(chat); document.getElementById('chatHeaderName').textContent = info.name;
@@ -2900,7 +2083,6 @@ document.querySelectorAll('.modal-close-x').forEach(btn => { btn.addEventListene
 document.querySelectorAll('.modal-overlay').forEach(overlay => { overlay.addEventListener('click', (e) => { if (e.target === overlay) { if (overlay.id === 'confirmDeleteProfileOverlay') { closeConfirmDeleteProfile(); return; } if (overlay.id === 'incomingCallOverlay') return; if (overlay.id === 'outgoingCallOverlay') return; if (overlay.id === 'syncConfirmOverlay') return; overlay.classList.remove('open'); } }); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { document.querySelectorAll('.modal-overlay.open').forEach(o => { if (o.id === 'confirmDeleteProfileOverlay') closeConfirmDeleteProfile(); else o.classList.remove('open'); }); } });
 
-/* ========== НОВАЯ НАВИГАЦИЯ (Super App) ========== */
 function switchSection(name) {
 currentSection = name;
 document.querySelectorAll('.app-section').forEach(s => s.classList.remove('active'));
@@ -2909,7 +2091,7 @@ const section = document.getElementById('section-' + name);
 if (section) section.classList.add('active');
 const navBtn = document.querySelector(`.nav-item[data-section="${name}"]`);
 if (navBtn) navBtn.classList.add('active');
-if (name === 'home') { updateHomeGreeting(); loadReminders(); }
+if (name === 'home') { updateHomeGreeting(); loadReminders(); loadNews(); }
 if (name === 'weather') loadWeather();
 if (name === 'reminders') loadReminders();
 if (window.innerWidth <= 900 && name !== 'chats') {
@@ -2929,23 +2111,24 @@ const name = state.currentUser ? state.currentUser.firstName : '';
 document.getElementById('homeGreeting').textContent = `${g}${name ? ', ' + name + '!' : '!'}`;
 const now = new Date();
 document.getElementById('homeDate').textContent = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+updateClock();
 }
+function updateClock() {
+const el = document.getElementById('homeClock');
+if (!el) return;
+const now = new Date();
+el.textContent = now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+setInterval(updateClock, 1000);
 
-/* ========== МОДУЛЬ: ПОГОДА ========== */
 let weatherCache = null;
 let weatherCacheTime = 0;
 async function loadWeather() {
 const containers = [document.getElementById('weatherContent'), document.getElementById('weatherFullContent')];
 if (!containers[0]) return;
-if (weatherCache && Date.now() - weatherCacheTime < 600000) {
-renderWeather(weatherCache, containers);
-return;
-}
+if (weatherCache && Date.now() - weatherCacheTime < 600000) { renderWeather(weatherCache, containers); return; }
 containers.forEach(c => { if (c) c.innerHTML = '<div class="weather-loading"><i class="fas fa-spinner fa-spin"></i> Определение местоположения...</div>'; });
-if (!navigator.geolocation) {
-containers.forEach(c => { if (c) c.innerHTML = '<div class="weather-loading">Геолокация не поддерживается</div>'; });
-return;
-}
+if (!navigator.geolocation) { containers.forEach(c => { if (c) c.innerHTML = '<div class="weather-loading">Геолокация не поддерживается</div>'; }); return; }
 navigator.geolocation.getCurrentPosition(async (pos) => {
 const { latitude, longitude } = pos.coords;
 try {
@@ -2957,12 +2140,8 @@ const locRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-cl
 const locData = await locRes.json();
 data.locationName = locData.city || locData.locality || 'Ваше местоположение';
 renderWeather(data, containers);
-} catch (err) {
-containers.forEach(c => { if (c) c.innerHTML = '<div class="weather-loading">Ошибка загрузки погоды</div>'; });
-}
-}, () => {
-containers.forEach(c => { if (c) c.innerHTML = '<div class="weather-loading">Доступ к геолокации запрещён</div>'; });
-});
+} catch (err) { containers.forEach(c => { if (c) c.innerHTML = '<div class="weather-loading">Ошибка загрузки погоды</div>'; }); }
+}, () => { containers.forEach(c => { if (c) c.innerHTML = '<div class="weather-loading">Доступ к геолокации запрещён</div>'; }); });
 }
 function getWeatherIcon(code) {
 const icons = { 0: 'fa-sun', 1: 'fa-cloud-sun', 2: 'fa-cloud-sun', 3: 'fa-cloud', 45: 'fa-smog', 48: 'fa-smog', 51: 'fa-cloud-rain', 53: 'fa-cloud-rain', 55: 'fa-cloud-showers-heavy', 61: 'fa-cloud-rain', 63: 'fa-cloud-showers-heavy', 65: 'fa-cloud-showers-heavy', 71: 'fa-snowflake', 73: 'fa-snowflake', 75: 'fa-snowflake', 77: 'fa-snowflake', 80: 'fa-cloud-rain', 81: 'fa-cloud-showers-heavy', 82: 'fa-cloud-showers-heavy', 85: 'fa-snowflake', 86: 'fa-snowflake', 95: 'fa-bolt', 96: 'fa-bolt', 99: 'fa-bolt' };
@@ -2985,8 +2164,7 @@ const html = `
 <div class="weather-detail"><div class="label">Ощущается</div><div class="value">${Math.round(cur.apparent_temperature)}°</div></div>
 <div class="weather-detail"><div class="label">Влажность</div><div class="value">${cur.relative_humidity_2m}%</div></div>
 <div class="weather-detail"><div class="label">Ветер</div><div class="value">${Math.round(cur.wind_speed_10m)} км/ч</div></div>
-</div>
-`;
+</div>`;
 const fullHtml = html + `
 <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border-light);">
 <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;text-transform:uppercase;">Прогноз на 3 дня</div>
@@ -2999,14 +2177,12 @@ return `<div style="display:flex;justify-content:space-between;align-items:cente
 <span style="font-size:13px;color:var(--text);"><b>${Math.round(data.daily.temperature_2m_max[i])}°</b> / <span style="color:var(--text-muted);">${Math.round(data.daily.temperature_2m_min[i])}°</span></span>
 </div>`;
 }).join('')}
-</div>
-`;
+</div>`;
 containers.forEach((c, idx) => { if (c) c.innerHTML = idx === 0 ? html : fullHtml; });
 const locEl = document.getElementById('weatherLocation');
 if (locEl) locEl.textContent = loc;
 }
 
-/* ========== МОДУЛЬ: НАПОМИНАНИЯ ========== */
 function getReminders() { return loadData(STORAGE_KEYS.reminders, []); }
 function saveReminders(list) { saveData(STORAGE_KEYS.reminders, list); }
 function loadReminders() {
@@ -3090,7 +2266,6 @@ if (state.settings.sounds) Sound.notification();
 saveReminders(reminders);
 }, 30000);
 
-/* ========== МОДУЛЬ: ПЕРЕВОДЧИК ========== */
 document.getElementById('translatorTranslate').addEventListener('click', translateText);
 document.getElementById('translatorSwap').addEventListener('click', () => {
 const from = document.getElementById('translatorFrom');
@@ -3136,7 +2311,214 @@ Sound.error();
 }
 }
 
-/* ========== МОДУЛЬ: ИИ (DeepSeek) ========== */
+window.openGame = function(type) {
+currentGame = type;
+document.getElementById('gamesGrid').style.display = 'none';
+document.getElementById('gameArea').style.display = 'block';
+if (type === 'tictactoe') renderTicTacToe();
+else if (type === 'rps') renderRPS();
+else if (type === 'memory') renderMemory();
+else if (type === 'snake') renderSnake();
+};
+window.closeGame = function() {
+if (gameInterval) { clearInterval(gameInterval); gameInterval = null; }
+currentGame = null;
+document.getElementById('gamesGrid').style.display = 'grid';
+document.getElementById('gameArea').style.display = 'none';
+document.getElementById('gameContent').innerHTML = '';
+};
+function renderTicTacToe() {
+document.getElementById('gameTitle').textContent = 'Крестики-нолики';
+let board = Array(9).fill('');
+let gameOver = false;
+const render = () => {
+document.getElementById('gameContent').innerHTML = `
+<div style="display:grid;grid-template-columns:repeat(3,80px);gap:4px;justify-content:center;margin:20px 0;">
+${board.map((v, i) => `<div onclick="tttMove(${i})" style="width:80px;height:80px;background:var(--bg);border:2px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:700;cursor:pointer;color:${v==='X'?'var(--accent)':'var(--danger)'};">${v}</div>`).join('')}
+</div>
+<div id="tttStatus" style="text-align:center;font-size:14px;color:var(--text-secondary);">Твой ход (X)</div>
+<div style="text-align:center;margin-top:12px;"><button class="btn btn-secondary" onclick="renderTicTacToe()"><i class="fas fa-redo"></i> Заново</button></div>`;
+};
+window.tttMove = (i) => {
+if (gameOver || board[i]) return;
+board[i] = 'X';
+if (checkWin(board, 'X')) { gameOver = true; render(); document.getElementById('tttStatus').textContent = '🎉 Ты победил!'; return; }
+if (board.every(c => c)) { gameOver = true; render(); document.getElementById('tttStatus').textContent = '🤝 Ничья'; return; }
+const empty = board.map((v, idx) => v ? null : idx).filter(v => v !== null);
+const aiMove = empty[Math.floor(Math.random() * empty.length)];
+board[aiMove] = 'O';
+if (checkWin(board, 'O')) { gameOver = true; render(); document.getElementById('tttStatus').textContent = '😔 ИИ победил'; return; }
+if (board.every(c => c)) { gameOver = true; render(); document.getElementById('tttStatus').textContent = '🤝 Ничья'; return; }
+render();
+};
+render();
+}
+function checkWin(b, p) {
+const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+return wins.some(w => w.every(i => b[i] === p));
+}
+function renderRPS() {
+document.getElementById('gameTitle').textContent = 'Камень-ножницы-бумага';
+let score = { you: 0, ai: 0 };
+const render = (lastResult = '') => {
+document.getElementById('gameContent').innerHTML = `
+<div style="text-align:center;font-size:48px;margin:20px 0;">🪨 ✂️ 📄</div>
+<div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+<button class="btn" onclick="rpsPlay('rock')" style="font-size:24px;padding:16px 24px;">🪨</button>
+<button class="btn" onclick="rpsPlay('scissors')" style="font-size:24px;padding:16px 24px;">✂️</button>
+<button class="btn" onclick="rpsPlay('paper')" style="font-size:24px;padding:16px 24px;">📄</button>
+</div>
+<div id="rpsResult" style="text-align:center;margin-top:20px;font-size:16px;min-height:24px;">${lastResult}</div>
+<div style="text-align:center;margin-top:12px;font-size:14px;color:var(--text-secondary);">Счёт: Ты <b>${score.you}</b> — <b>${score.ai}</b> ИИ</div>`;
+};
+window.rpsPlay = (choice) => {
+const opts = ['rock', 'scissors', 'paper'];
+const ai = opts[Math.floor(Math.random() * 3)];
+const icons = { rock: '🪨', scissors: '✂️', paper: '📄' };
+let result;
+if (choice === ai) result = '🤝 Ничья!';
+else if ((choice === 'rock' && ai === 'scissors') || (choice === 'scissors' && ai === 'paper') || (choice === 'paper' && ai === 'rock')) {
+result = '🎉 Ты победил!'; score.you++;
+} else { result = '😔 ИИ победил'; score.ai++; }
+render(`${icons[choice]} vs ${icons[ai]} — ${result}`);
+};
+render();
+}
+function renderMemory() {
+document.getElementById('gameTitle').textContent = 'Мемори — найди пары';
+const emojis = ['🎮','🎲','🎯','🎨','🎭','🎪','🎬','🎤'];
+let cards = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+let flipped = [];
+let matched = new Set();
+let moves = 0;
+const render = () => {
+document.getElementById('gameContent').innerHTML = `
+<div style="display:grid;grid-template-columns:repeat(4,70px);gap:8px;justify-content:center;margin:20px 0;">
+${cards.map((emoji, i) => {
+const show = flipped.includes(i) || matched.has(i);
+return `<div onclick="memFlip(${i})" style="width:70px;height:70px;background:${show?'var(--accent-light)':'var(--accent)'};border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:32px;cursor:pointer;transition:all 0.2s;color:#fff;">${show ? emoji : '?'}</div>`;
+}).join('')}
+</div>
+<div style="text-align:center;font-size:14px;color:var(--text-secondary);">Ходов: ${moves} | Найдено: ${matched.size/2}/8</div>
+<div style="text-align:center;margin-top:12px;"><button class="btn btn-secondary" onclick="renderMemory()"><i class="fas fa-redo"></i> Заново</button></div>`;
+};
+window.memFlip = (i) => {
+if (flipped.includes(i) || matched.has(i) || flipped.length >= 2) return;
+flipped.push(i);
+render();
+if (flipped.length === 2) {
+moves++;
+const [a, b] = flipped;
+if (cards[a] === cards[b]) {
+matched.add(a); matched.add(b);
+flipped = [];
+if (matched.size === cards.length) {
+setTimeout(() => showToast('🎉 Победа!', `За ${moves} ходов`, 'fa-trophy', 4000), 300);
+}
+} else {
+setTimeout(() => { flipped = []; render(); }, 800);
+}
+}
+};
+render();
+}
+function renderSnake() {
+document.getElementById('gameTitle').textContent = 'Змейка';
+const size = 15;
+const cellSize = 20;
+let snake = [{x: 7, y: 7}];
+let dir = {x: 1, y: 0};
+let food = spawnFood();
+let score = 0;
+let gameOver = false;
+function spawnFood() {
+while (true) {
+const f = {x: Math.floor(Math.random()*size), y: Math.floor(Math.random()*size)};
+if (!snake.some(s => s.x === f.x && s.y === f.y)) return f;
+}
+}
+const draw = () => {
+let html = `<div style="display:grid;grid-template-columns:repeat(${size},${cellSize}px);gap:1px;justify-content:center;background:var(--bg);padding:8px;border-radius:8px;">`;
+for (let y = 0; y < size; y++) {
+for (let x = 0; x < size; x++) {
+const isSnake = snake.some(s => s.x === x && s.y === y);
+const isHead = snake[0].x === x && snake[0].y === y;
+const isFood = food.x === x && food.y === y;
+let bg = 'var(--white)';
+if (isHead) bg = 'var(--accent)';
+else if (isSnake) bg = 'var(--accent-light)';
+else if (isFood) bg = 'var(--danger)';
+html += `<div style="width:${cellSize}px;height:${cellSize}px;background:${bg};border-radius:2px;"></div>`;
+}
+}
+html += `</div>
+<div style="text-align:center;margin-top:12px;font-size:14px;">Счёт: <b>${score}</b></div>
+<div style="text-align:center;margin-top:8px;">
+<button class="btn btn-secondary" onclick="snakeDir('up')" style="margin:2px;">↑</button><br>
+<button class="btn btn-secondary" onclick="snakeDir('left')" style="margin:2px;">←</button>
+<button class="btn btn-secondary" onclick="snakeDir('down')" style="margin:2px;">↓</button>
+<button class="btn btn-secondary" onclick="snakeDir('right')" style="margin:2px;">→</button>
+</div>
+<div style="text-align:center;margin-top:8px;"><button class="btn btn-secondary" onclick="renderSnake()"><i class="fas fa-redo"></i> Заново</button></div>`;
+document.getElementById('gameContent').innerHTML = html;
+};
+window.snakeDir = (d) => {
+const dirs = { up: {x:0,y:-1}, down: {x:0,y:1}, left: {x:-1,y:0}, right: {x:1,y:0} };
+const nd = dirs[d];
+if (nd.x !== -dir.x || nd.y !== -dir.y) dir = nd;
+};
+if (gameInterval) clearInterval(gameInterval);
+gameInterval = setInterval(() => {
+if (gameOver) return;
+const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+if (head.x < 0 || head.x >= size || head.y < 0 || head.y >= size || snake.some(s => s.x === head.x && s.y === head.y)) {
+gameOver = true;
+clearInterval(gameInterval);
+showToast('💀 Игра окончена', `Счёт: ${score}`, 'fa-trophy', 4000);
+return;
+}
+snake.unshift(head);
+if (head.x === food.x && head.y === food.y) {
+score++;
+food = spawnFood();
+} else {
+snake.pop();
+}
+draw();
+}, 200);
+draw();
+}
+
+async function loadNews() {
+const container = document.getElementById('newsContent');
+if (!container) return;
+container.innerHTML = '<div class="weather-loading"><i class="fas fa-spinner fa-spin"></i> Загрузка...</div>';
+try {
+const rssUrl = encodeURIComponent('https://news.google.com/rss?hl=ru&gl=RU&ceid=RU:ru');
+const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}&count=8`);
+const data = await res.json();
+if (data.status !== 'ok' || !data.items || data.items.length === 0) {
+container.innerHTML = '<div class="reminder-empty">Не удалось загрузить новости</div>';
+return;
+}
+const html = `
+<div style="display:flex;flex-direction:column;gap:10px;">
+${data.items.slice(0, 6).map(item => `
+<a class="news-item" href="${item.link}" target="_blank">
+<div class="news-title">${escapeHtml(item.title)}</div>
+<div class="news-meta">${item.pubDate ? new Date(item.pubDate).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''} · ${escapeHtml(item.author || item.source || '')}</div>
+</a>
+`).join('')}
+</div>
+<div style="text-align:center;margin-top:14px;">
+<a href="https://news.google.com/home?hl=ru&gl=RU&ceid=RU:ru" target="_blank" class="btn btn-secondary" style="font-size:12px;"><i class="fas fa-history"></i> Предыдущие новости</a>
+</div>`;
+container.innerHTML = html;
+} catch (err) {
+container.innerHTML = '<div class="reminder-empty">Ошибка загрузки новостей</div>';
+}
+}
+
 const aiMessages = [];
 document.getElementById('aiSendBtn').addEventListener('click', sendAiMessage);
 document.getElementById('aiInput').addEventListener('keydown', (e) => {
@@ -3152,9 +2534,10 @@ async function sendAiMessage() {
 const input = document.getElementById('aiInput');
 const text = input.value.trim();
 if (!text) return;
-if (!DEEPSEEK_API_KEY) {
+const AI_KEY = localStorage.getItem('flype_ai_key') || '';
+if (!AI_KEY) {
 addAiMessage('user', text);
-addAiMessage('bot', '⚠️ API ключ DeepSeek не настроен.\n\nПолучи бесплатный ключ:\nhttps://platform.deepseek.com/\n\nИ вставь его в код (переменная DEEPSEEK_API_KEY).');
+addAiMessage('bot', '⚠️ API ключ не настроен.\n\nЗайди в Настройки → API ключ ИИ и вставь туда свой ключ с openrouter.ai/keys');
 input.value = '';
 return;
 }
@@ -3169,16 +2552,18 @@ loadingDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Думаю...';
 messagesContainer.appendChild(loadingDiv);
 messagesContainer.scrollTop = messagesContainer.scrollHeight;
 try {
-const res = await fetch('https://api.deepseek.com/chat/completions', {
+const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
 method: 'POST',
 headers: {
 'Content-Type': 'application/json',
-'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+'Authorization': `Bearer ${AI_KEY}`,
+'HTTP-Referer': window.location.origin,
+'X-Title': 'Flype Messenger'
 },
 body: JSON.stringify({
-model: 'deepseek-chat',
+model: 'qwen/qwen-2.5-72b-instruct:free',
 messages: [
-{ role: 'system', content: 'Ты — Flype AI, дружелюбный ассистент мессенджера Flype. Отвечай на русском языке, если пользователь пишет по-русски.' },
+{ role: 'system', content: 'Ты — Flype AI, дружелюбный ассистент мессенджера Flype. Отвечай на русском языке, если пользователь пишет по-русски. Отвечай кратко и по делу.' },
 ...aiMessages.map(m => ({ role: m.role === 'bot' ? 'assistant' : 'user', content: m.text })),
 { role: 'user', content: text }
 ],
@@ -3193,10 +2578,12 @@ const reply = data.choices[0].message.content;
 addAiMessage('bot', reply);
 } else {
 addAiMessage('bot', '❌ Ошибка: ' + (data.error?.message || 'Неизвестная ошибка'));
+Sound.error();
 }
 } catch (err) {
 loadingDiv.remove();
 addAiMessage('bot', '❌ Ошибка сети: ' + err.message);
+Sound.error();
 }
 sendBtn.disabled = false;
 }
@@ -3216,7 +2603,6 @@ container.scrollTop = container.scrollHeight;
 aiMessages.push({ role, text });
 }
 
-/* ========== СТАРЫЕ ОБРАБОТЧИКИ (сохранены) ========== */
 function init() {
 checkAuth(); updateLoginBlockUI(); setInterval(updateLoginBlockUI, 1000); ensureAdminExists(); listenToMaintenance();
 setInterval(async () => { if (!window.flypeFirebase || !state.statuses.length) return; const day = 24*60*60*1000; const now = Date.now(); const expired = state.statuses.filter(s => now - s.timestamp >= day); if (expired.length === 0) return; const { database, ref, remove } = window.flypeFirebase; for (const s of expired) { try { await remove(ref(database, 'statuses/' + s.id)); } catch (e) {} } state.statuses = state.statuses.filter(s => now - s.timestamp < day); persistStatuses(); renderStatusList(); }, 5*60*1000);
@@ -3264,7 +2650,6 @@ console.log('✅ Firebase подключён. databaseURL:', firebaseConfig.data
 document.addEventListener('DOMContentLoaded', () => {
 console.log('🛠️ Инициализация обработчиков UI');
 
-// ========== ОБРАБОТЧИКИ ФОРМ ВХОДА/РЕГИСТРАЦИИ ==========
 const loginForm = document.getElementById('loginForm');
 if (loginForm) {
 loginForm.addEventListener('submit', (e) => {
@@ -3293,9 +2678,7 @@ const profileBtn = document.getElementById('sidebarProfileBtn');
 if (profileBtn) {
 profileBtn.onclick = function() {
 switchSection('settings');
-const currentUserId = localStorage.getItem('flype_current_user');
-const users = JSON.parse(localStorage.getItem('flype_users') || '[]');
-const u = users.find(x => x.id === currentUserId);
+const u = state.currentUser;
 if (u) {
 document.getElementById('settingsFirstName').value = u.firstName || '';
 document.getElementById('settingsLastName').value = u.lastName || '';
@@ -3319,6 +2702,17 @@ const panel = document.getElementById(this.dataset.stab === 'chats' ? 'tabChats'
 if (panel) panel.classList.add('active');
 };
 });
+
+const closeProfileBtn = document.getElementById('closeProfileBtn');
+if (closeProfileBtn) closeProfileBtn.onclick = () => {
+document.getElementById('profilePanel').classList.remove('open');
+document.getElementById('contactProfile').classList.add('hidden');
+};
+const blockContactBtn = document.getElementById('blockContactBtn');
+if (blockContactBtn) blockContactBtn.onclick = () => { if (typeof toggleBlockContact === 'function') toggleBlockContact(); };
+const deleteContactBtn = document.getElementById('deleteContactBtn');
+if (deleteContactBtn) deleteContactBtn.onclick = () => { if (typeof deleteContact === 'function') deleteContact(); };
+
 const settingsDeleteProfileBtn = document.getElementById('settingsDeleteProfileBtn');
 if (settingsDeleteProfileBtn) {
 settingsDeleteProfileBtn.onclick = () => {
@@ -3363,6 +2757,7 @@ await deleteAccount();
 window.closeConfirmDeleteProfile = () => document.getElementById('confirmDeleteProfileOverlay').classList.remove('open');
 const delCancelBtn = document.getElementById('deleteProfileCancelBtn');
 if (delCancelBtn) delCancelBtn.onclick = window.closeConfirmDeleteProfile;
+
 const infoBtn = document.getElementById('infoBtn');
 if (infoBtn) {
 infoBtn.onclick = () => {
@@ -3379,6 +2774,7 @@ document.getElementById('contactProfile').classList.remove('hidden');
 document.getElementById('profilePanel').classList.add('open');
 };
 }
+
 const callBtn = document.getElementById('callBtn');
 if (callBtn) callBtn.onclick = () => { if(typeof startCall === 'function') startCall(state.activeChatId, false); };
 const videoBtn = document.getElementById('videoCallBtn');
@@ -3389,6 +2785,7 @@ const rejectBtn = document.getElementById('rejectCallBtn');
 if (rejectBtn) rejectBtn.onclick = () => { if(typeof rejectCall === 'function') rejectCall(); };
 const acceptBtn = document.getElementById('acceptCallBtn');
 if (acceptBtn) acceptBtn.onclick = () => { if(typeof acceptCall === 'function') acceptCall(); };
+
 const sendBtn = document.getElementById('sendBtn');
 if (sendBtn) {
 sendBtn.onclick = () => {
@@ -3400,6 +2797,34 @@ input.style.height = 'auto';
 }
 };
 }
+
+const attachBtn = document.getElementById('attachBtn');
+const fileInput = document.getElementById('fileInput');
+if (attachBtn && fileInput) {
+attachBtn.onclick = () => fileInput.click();
+fileInput.onchange = async (e) => {
+const file = e.target.files[0];
+if (!file) return;
+if (file.size > 10*1024*1024) {
+Sound.error();
+showToast('Файл большой', 'Максимум 10 МБ', 'fa-exclamation-circle', 3000);
+e.target.value = '';
+return;
+}
+const reader = new FileReader();
+reader.onload = async (ev) => {
+await sendMessage(file.name, 'file', {
+fileName: file.name,
+fileSize: file.size,
+fileData: ev.target.result,
+fileType: file.type
+});
+};
+reader.readAsDataURL(file);
+e.target.value = '';
+};
+}
+
 if (!document.getElementById('emojiBtn')) {
 const inputArea = document.querySelector('.chat-input-area');
 const voiceBtn = document.getElementById('voiceBtn');
@@ -3434,6 +2859,7 @@ emojiPicker.classList.add('hidden');
 });
 }
 }
+
 const syncCancelBtn = document.getElementById('syncWaitingCancel');
 if (syncCancelBtn) syncCancelBtn.onclick = () => { if (typeof cancelSyncRequest === 'function') cancelSyncRequest(); else document.getElementById('syncWaitingOverlay').classList.remove('open'); };
 const syncYesBtn = document.getElementById('syncConfirmYes');
@@ -3470,6 +2896,7 @@ if (u && window.flypeFirebase) { try { const { database, ref, remove } = window.
 showToast('Отклонено', 'Ключ не передан', 'fa-times-circle', 2500);
 };
 }
+
 const darkTgl = document.getElementById('darkThemeToggle');
 if (darkTgl) darkTgl.onchange = (e) => { document.body.classList.toggle('dark', e.target.checked); state.settings.darkTheme = e.target.checked; persistSettings(); };
 const soundTgl = document.getElementById('soundToggle');
@@ -3489,6 +2916,33 @@ document.querySelectorAll('.theme-swatch').forEach(s => s.classList.remove('sele
 this.classList.add('selected');
 };
 });
+
+const keyInput = document.getElementById('aiApiKeyInput');
+const keyStatus = document.getElementById('aiKeyStatus');
+if (keyInput) {
+const saved = localStorage.getItem('flype_ai_key') || '';
+if (saved) {
+keyInput.placeholder = '••••••••••••••••••••';
+keyStatus.innerHTML = '<i class="fas fa-check-circle" style="color:var(--success);"></i> Ключ сохранён';
+}
+}
+document.getElementById('saveAiKeyBtn').onclick = () => {
+const val = keyInput.value.trim();
+if (!val) { showToast('Ошибка', 'Введите ключ', 'fa-exclamation-circle'); return; }
+localStorage.setItem('flype_ai_key', val);
+keyInput.value = '';
+keyInput.placeholder = '••••••••••••••••••••';
+keyStatus.innerHTML = '<i class="fas fa-check-circle" style="color:var(--success);"></i> Ключ сохранён';
+showToast('Сохранено', 'Ключ в localStorage', 'fa-key', 2500);
+};
+document.getElementById('clearAiKeyBtn').onclick = () => {
+if (!confirm('Удалить ключ?')) return;
+localStorage.removeItem('flype_ai_key');
+keyInput.value = '';
+keyInput.placeholder = 'sk-or-v1-...';
+keyStatus.innerHTML = '<i class="fas fa-times-circle" style="color:var(--danger);"></i> Ключ удалён';
+};
+
 const saveBtn = document.getElementById('settingsSave');
 if (saveBtn) {
 saveBtn.onclick = async function() {
@@ -3538,8 +2992,10 @@ e.target.value = '';
 }
 const avRem = document.getElementById('settingsAvatarRemoveBtn');
 if (avRem) avRem.onclick = () => { window.pendingAvatarData = ''; document.getElementById('settingsAvatarPreview').textContent = '?'; };
+
 const shareBtn = document.getElementById('shareSiteBtn');
 if (shareBtn) shareBtn.onclick = () => { const url = 'https://korodvin.github.io/Flype/'; navigator.clipboard.writeText(url).then(() => showToast('Скопировано', 'Ссылка на Flype', 'fa-link', 2500)).catch(() => alert('Не удалось скопировать.')); };
+
 const maintOn = document.getElementById('maintenanceOnBtn');
 if (maintOn) maintOn.onclick = async () => {
 const msg = prompt('Сообщение:', 'Скоро вернёмся!');
